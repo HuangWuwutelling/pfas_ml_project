@@ -40,7 +40,7 @@ import matplotlib.pyplot as plt
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE
+from _shared_config import NON_FEATURE, REPRO_NTHREAD
 
 # Paths from _shared_config (13.3 — unify path patterns across 21 scripts)
 import _shared_config as _cfg
@@ -227,7 +227,7 @@ def train_paper_variants(df, feature_cols):
     # Variant A: Full (max_depth=4 to be conservative for external)
     model_A = xgb.XGBRegressor(
         n_estimators=500, max_depth=4, learning_rate=0.05,
-        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1,
+        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD,
     )
     model_A.fit(X, y)
     feat_A = feature_cols
@@ -237,7 +237,7 @@ def train_paper_variants(df, feature_cols):
     X_simp = df[simplified_feats].values.astype(float)
     model_B = xgb.XGBRegressor(
         n_estimators=500, max_depth=4, learning_rate=0.05,
-        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1,
+        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD,
     )
     model_B.fit(X_simp, y)
 
@@ -246,7 +246,7 @@ def train_paper_variants(df, feature_cols):
     X_xie = df[xie_feats].values.astype(float)
     model_C = xgb.XGBRegressor(
         n_estimators=500, max_depth=4, learning_rate=0.05,
-        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1,
+        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD,
     )
     model_C.fit(X_xie, y)
 
@@ -404,8 +404,8 @@ if __name__ == '__main__':
     plt.suptitle('External cross-study benchmark of paper XGBoost Kd model on Xie et al. (2024) [25]',
                  fontsize=12, fontweight='bold')
     plt.tight_layout(rect=[0, 0, 1, 0.95])
-    plt.savefig(os.path.join(DATA_PAPER, 'fig10_external_validation.png'), dpi=200, bbox_inches='tight')
-    print(f"  Saved: fig10_external_validation.png")
+    plt.savefig(os.path.join(DATA_PAPER, 'fig7_external_validation.png'), dpi=200, bbox_inches='tight')
+    print(f"  Saved: fig7_external_validation.png")
 
     # Summary
     print("\n" + "=" * 60)

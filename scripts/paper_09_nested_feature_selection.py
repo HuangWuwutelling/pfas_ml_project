@@ -34,7 +34,7 @@ OUTPUT = os.path.join(SI_DIR, "kd_nested_feature_selection.csv")
 # Shared constants (centralised in scripts/_shared_config.py)
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES
+from _shared_config import NON_FEATURE, SOIL_FEATURES, REPRO_NTHREAD
 TOP_K_VALUES = [2, 5]  # Test multiple feature budgets
 RANDOM_SEED = 42
 
@@ -147,7 +147,7 @@ def run_nested_loo(rows, pfas_groups, top_k):
         model_full = xgb.XGBRegressor(
             n_estimators=500, max_depth=8, learning_rate=0.05,
             subsample=0.8, colsample_bytree=0.8,
-            random_state=RANDOM_SEED, n_jobs=-1,
+            random_state=RANDOM_SEED, n_jobs=REPRO_NTHREAD,
         )
         model_full.fit(X_train_full, y_train)
 
@@ -178,7 +178,7 @@ def run_nested_loo(rows, pfas_groups, top_k):
             n_estimators=500, max_depth=4 if top_k <= 10 else 8,
             learning_rate=0.05,
             subsample=0.8, colsample_bytree=0.8,
-            random_state=RANDOM_SEED, n_jobs=-1,
+            random_state=RANDOM_SEED, n_jobs=REPRO_NTHREAD,
         )
         model_topk.fit(X_train_topk, y_train)
         y_pred = model_topk.predict(X_test_topk)

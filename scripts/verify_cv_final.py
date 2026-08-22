@@ -23,7 +23,7 @@ warnings.filterwarnings("ignore")
 # Shared constants (paths + feature definitions) — see §13.1-13.3 of
 # reproduction-report-2026-07-25.md.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE  # noqa: E402
+from _shared_config import NON_FEATURE, REPRO_NTHREAD, CROSS_VAL_NTHREAD  # noqa: E402
 
 SI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "paper")
 INPUT = os.path.join(SI_DIR, "feature_matrix_kd.csv")
@@ -79,9 +79,9 @@ if __name__ == "__main__":
     for seed in SEEDS:
         model = xgb.XGBRegressor(
             n_estimators=500, max_depth=8, learning_rate=0.05,
-            subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=-1,
+            subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=REPRO_NTHREAD,
         )
-        cv = cross_val_score(model, X_all, y_all, cv=5, scoring='r2')
+        cv = cross_val_score(model, X_all, y_all, cv=5, scoring='r2', n_jobs=CROSS_VAL_NTHREAD)
         results.append(cv.mean())
         print(f"seed={seed}: CV_R² = {cv.mean():.4f} ± {cv.std():.4f}")
     print(f"\nMean CV_R² across {len(SEEDS)} seeds = {np.mean(results):.4f} ± {np.std(results):.4f}")
@@ -93,9 +93,9 @@ if __name__ == "__main__":
     for seed in SEEDS:
         model_s = xgb.XGBRegressor(
             n_estimators=500, max_depth=4, learning_rate=0.05,
-            subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=-1,
+            subsample=0.8, colsample_bytree=0.8, random_state=seed, n_jobs=REPRO_NTHREAD,
         )
-        cv_s = cross_val_score(model_s, X_s, y_s, cv=5, scoring='r2')
+        cv_s = cross_val_score(model_s, X_s, y_s, cv=5, scoring='r2', n_jobs=CROSS_VAL_NTHREAD)
         results_s.append(cv_s.mean())
         print(f"seed={seed}: CV_R²(simple) = {cv_s.mean():.4f} ± {cv_s.std():.4f}")
     print(f"\nSimplified model CV_R² = {np.mean(results_s):.4f} ± {np.std(results_s):.4f}")
@@ -104,7 +104,7 @@ if __name__ == "__main__":
     X_tr, X_te, y_tr, y_te = train_test_split(X_s, y_s, test_size=0.2, random_state=42)
     model_s = xgb.XGBRegressor(
         n_estimators=500, max_depth=4, learning_rate=0.05,
-        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1,
+        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD,
     )
     model_s.fit(X_tr, y_tr)
     y_p = model_s.predict(X_te)

@@ -28,6 +28,7 @@ output:
   data/paper/kd_cluster_validation.csv     (clusterstatistics)
 """
 
+from _shared_config import REPRO_NTHREAD, TSNE_NTHREAD, HDBSCAN_NTHREAD
 import csv
 import os
 import sys
@@ -159,7 +160,7 @@ def run_tsne(X, perplexity=30):
     print(f"  PCA ({n_pca}): {var_exp:.1%}variance kept")
     
     tsne = TSNE(n_components=2, perplexity=min(perplexity, X.shape[0]-1),
-                random_state=42, n_jobs=-1, verbose=False)
+                random_state=42, n_jobs=TSNE_NTHREAD, verbose=False)
     X_tsne = tsne.fit_transform(X_pca)
     print(f"  t-SNE: {X_tsne.shape[0]}pt→2D")
     return X_tsne

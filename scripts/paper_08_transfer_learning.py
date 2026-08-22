@@ -53,7 +53,7 @@ np.random.seed(RANDOM_SEED)
 # Shared constants (centralised in scripts/_shared_config.py)
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES
+from _shared_config import NON_FEATURE, SOIL_FEATURES, REPRO_NTHREAD
 
 # ═══════════════════════════════════════════════════
 #  Autoencoder Definition
@@ -305,7 +305,7 @@ def evaluate_model(X, y, model_label):
     xgb_model = xgb.XGBRegressor(
         n_estimators=500, max_depth=8, learning_rate=0.05,
         subsample=0.8, colsample_bytree=0.8,
-        random_state=RANDOM_SEED, n_jobs=-1,
+        random_state=RANDOM_SEED, n_jobs=REPRO_NTHREAD,
     )
     xgb_model.fit(X_tr, y_tr)
     y_pred = xgb_model.predict(X_te)
@@ -314,7 +314,7 @@ def evaluate_model(X, y, model_label):
     rmse = np.sqrt(mean_squared_error(y_te, y_pred))
     rpd = np.std(y_te) / rmse
 
-    cv_scores = cross_val_score(xgb_model, X, y, cv=5, scoring='r2', n_jobs=-1)
+    cv_scores = cross_val_score(xgb_model, X, y, cv=5, scoring='r2', n_jobs=REPRO_NTHREAD)
 
     print(f"  {model_label}:")
     print(f"    R² = {r2:.4f}, RMSE = {rmse:.4f}, RPD = {rpd:.2f}")

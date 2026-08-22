@@ -29,7 +29,7 @@ OUTPUT_CORR = os.path.join(SI_DIR, "kd_descriptor_correlation.csv")
 # Shared constants (centralised in scripts/_shared_config.py)
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES
+from _shared_config import NON_FEATURE, SOIL_FEATURES, REPRO_NTHREAD
 
 
 def load_data():
@@ -180,7 +180,7 @@ def train_xgb(X, y, feature_names, model_label):
     model = xgb.XGBRegressor(
         n_estimators=500, max_depth=8, learning_rate=0.05,
         subsample=0.8, colsample_bytree=0.8,
-        random_state=42, n_jobs=-1,
+        random_state=42, n_jobs=REPRO_NTHREAD,
     )
     model.fit(X_train, y_train)
     y_pred = model.predict(X_test)
@@ -189,7 +189,7 @@ def train_xgb(X, y, feature_names, model_label):
     rmse = np.sqrt(mean_squared_error(y_test, y_pred))
     sd = np.std(y_test)
     rpd = sd / rmse if rmse > 0 else float('inf')
-    cv_scores = cross_val_score(model, X, y, cv=5, scoring="r2", n_jobs=-1)
+    cv_scores = cross_val_score(model, X, y, cv=5, scoring="r2", n_jobs=REPRO_NTHREAD)
     
     return {
         "model": model_label,

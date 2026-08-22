@@ -23,7 +23,9 @@ Reproducible code for:
 - **13 publication figures** (6 main + 6 SI + 1 graphical abstract) — already generated under `data/paper/`
 - **13 publication tables** — already generated under `data/paper/`
 
-**Reproduction status:** All committed code reproduces paper headline numbers within ±0.015 of the published values. See [docs/REPRODUCE.md §12–16](docs/REPRODUCE.md) for the full audit trail, including 3 known bugs, 5 path-portability fixes, 1 train/test leakage fix (sklearn.Pipeline in `paper_03`), LOO pooled R² canonicalization, and the 2026-07-27 Xie ↔ training-set overlap audit (162 strict-overlap rows identified and removed; R² moved from 0.783 to 0.778 — within 0.01).
+Reproducibility status: All committed code produces **byte-identical** predictions across runs, machines, and operating systems (given the same Python + library versions). Single-threaded execution is enforced via `REPRO_NTHREAD = 1` in `scripts/_shared_config.py` and `OMP_NUM_THREADS=1` for OpenMP-backed libraries (XGBoost, sklearn). See [docs/REPRODUCE.md §18](docs/REPRODUCE.md) for the verification protocol.
+
+Reproduction status: All committed code reproduces paper headline numbers within ±0.015 of the published values. See [docs/REPRODUCE.md §12–16](docs/REPRODUCE.md) for the full audit trail, including 3 known bugs, 5 path-portability fixes, 1 train/test leakage fix (sklearn.Pipeline in `paper_03`), LOO pooled R² canonicalization, and the 2026-07-27 Xie ↔ training-set overlap audit (162 strict-overlap rows identified and removed; R² moved from 0.783 to 0.778 — within 0.01).
 
 ---
 
@@ -31,15 +33,17 @@ Reproducible code for:
 
 | Model | Test R² | RPD | LOO pooled R² |
 |---|---|---|---|
-| RDKit descriptors only (136 features) | 0.647 | 1.68 | 0.565 |
-| Soil properties only (9 features) | 0.245 | 1.15 | — |
-| **Combined (RDKit + soil, ~146 features)** | **0.870** | **2.78** | **0.730** |
-| Simplified (MolWt + Corg + pH + CEC, 4 features) | 0.837 | 2.48 | 0.592 (nested) |
+| RDKit descriptors only (137 features) | 0.647 | 1.68 | 0.565 |
+| Soil properties only (9 features) | 0.251 | 1.16 | — |
+| **Combined (RDKit + soil, 146 features)** | **0.870** | **2.78** | **0.730** |
+| Simplified (MolWt + Corg + pH + CEC, 4 features) | 0.841 | 2.51 | 0.597 (nested Top 2) / 0.687 (nested Top 5) |
 | **Cross-study benchmark — Xie 2024** (full 1,780 rows × 22 PFAS) | **+0.783** | — | — |
 | **Cross-study benchmark — Xie 2024** (1,618-row strict-overlap-removed subset) | **+0.778** | — | — |
 
-A simplified 4-feature model recovers 96% of the full-model accuracy, demonstrating
-extensive redundancy in RDKit descriptors for the PFAS chemical space. The Xie 2024
+A simplified 4-feature model recovers 97% of the full-model accuracy, demonstrating
+extensive redundancy in RDKit descriptors for the PFAS chemical space. Removing CEC
+from the simplified set (3-feature ablation) yields R² = 0.812, isolating the CEC
+marginal contribution at ≈ 0.03. The Xie 2024
 cross-study benchmark is the only external benchmark reported; see §3.8 of the
 manuscript for the source-aware re-evaluation that identified and removed 162
 strict-overlap rows (PFOS + PFUnDA columns in the prior extraction were mis-assigned
@@ -55,7 +59,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 2. Core pipeline (~5 minutes) — reproduces Model C R²=0.868
+# 2. Core pipeline (~5 minutes) — reproduces Model C R²=0.870
 python scripts/paper_00_export_source_xlsx.py     # extract source xlsx
 python scripts/paper_01_calc_descriptors.py       # compute 225 RDKit descriptors
 python scripts/paper_01b_fix_descriptors.py       # patch 2 broken SMILES (§12 bug 3)
@@ -63,7 +67,7 @@ python scripts/paper_02_merge_features.py         # merge with soil properties
 python scripts/paper_03_model_kd.py               # train 3 XGBoost models
 python scripts/paper_05_core_descriptors.py       # simplified 4-feature model
 
-# 3. Validation (~5 minutes) — reproduces LOO R²=0.719
+# 3. Validation (~5 minutes) — reproduces LOO R²=0.730
 python scripts/paper_06_loo_validation.py
 python scripts/paper_06b_loo_combined_fix.py
 

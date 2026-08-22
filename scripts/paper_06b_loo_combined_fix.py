@@ -7,7 +7,7 @@ also confirm simplified model (MolWt + Corg + pH + CEC) R²
 import csv, os, sys, numpy as np, warnings
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES
+from _shared_config import NON_FEATURE, SOIL_FEATURES, REPRO_NTHREAD, CROSS_VAL_NTHREAD  # noqa: E402
 warnings.filterwarnings("ignore")
 
 SI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "paper")
@@ -110,7 +110,7 @@ if __name__ == "__main__":
     
         model = xgb.XGBRegressor(n_estimators=500, max_depth=8, learning_rate=0.05,
                                   subsample=0.8, colsample_bytree=0.8,
-                                  random_state=42, n_jobs=-1)
+                                  random_state=42, n_jobs=REPRO_NTHREAD)
         model.fit(X_train, y_train)
         y_pred = model.predict(X_test)
     
@@ -219,14 +219,14 @@ if __name__ == "__main__":
 
     X_tr, X_te, y_tr, y_te = train_test_split(X_simple, y_simple, test_size=0.2, random_state=42)
     model_s = xgb.XGBRegressor(n_estimators=500, max_depth=4, learning_rate=0.05,
-                                random_state=42, n_jobs=-1)
+                                random_state=42, n_jobs=REPRO_NTHREAD)
     model_s.fit(X_tr, y_tr)
     y_pred_s = model_s.predict(X_te)
     r2_s = r2_score(y_te, y_pred_s)
     rmse_s = np.sqrt(mean_squared_error(y_te, y_pred_s))
     rpd_s = np.std(y_te) / rmse_s
 
-    cv_s = cross_val_score(model_s, X_simple, y_simple, cv=5, scoring='r2')
+    cv_s = cross_val_score(model_s, X_simple, y_simple, cv=5, scoring='r2', n_jobs=CROSS_VAL_NTHREAD)
 
     print(f"  Simplified model (MolWt+Corg+pH+CEC):")
     print(f"    Test R² = {r2_s:.4f}")
@@ -239,8 +239,8 @@ if __name__ == "__main__":
     X_all, y_all, _ = extract(all_rows_list, use_soil=True)
     model_full = xgb.XGBRegressor(n_estimators=500, max_depth=8, learning_rate=0.05,
                                    subsample=0.8, colsample_bytree=0.8,
-                                   random_state=42, n_jobs=-1)
-    cv_full = cross_val_score(model_full, X_all, y_all, cv=5, scoring='r2')
+                                   random_state=42, n_jobs=REPRO_NTHREAD)
+    cv_full = cross_val_score(model_full, X_all, y_all, cv=5, scoring='r2', n_jobs=CROSS_VAL_NTHREAD)
     print(f"\n  full model 5-fold CV: mean={cv_full.mean():.4f} ± {cv_full.std():.4f}")
 
     # append simplified model results to kd_simplified_results.csv(auxiliary record)

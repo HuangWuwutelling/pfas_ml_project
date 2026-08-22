@@ -34,7 +34,7 @@ OUTPUT_SHAP = os.path.join(SI_DIR, "kd_shap_importance.csv")
 # reproduction-report-2026-07-25.md). Importing rather than redefining eliminates
 # drift across the 21 scripts.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES as SOIL_FEATURE_NAMES
+from _shared_config import NON_FEATURE, SOIL_FEATURES as SOIL_FEATURE_NAMES, REPRO_NTHREAD
 
 
 def load_data():
@@ -168,7 +168,7 @@ def train_and_evaluate(X, y, feature_names, model_label):
             subsample=0.8,
             colsample_bytree=0.8,
             random_state=42,
-            n_jobs=-1,
+            n_jobs=REPRO_NTHREAD,
         )),
     ])
     pipe.fit(X_train, y_train)
@@ -185,7 +185,7 @@ def train_and_evaluate(X, y, feature_names, model_label):
 
     # Cross-validation (Pipeline supports cv_score; imputer+variance fit only
     # on training portion per fold)
-    cv_scores = cross_val_score(pipe, X, y, cv=5, scoring="r2", n_jobs=-1)
+    cv_scores = cross_val_score(pipe, X, y, cv=5, scoring="r2", n_jobs=REPRO_NTHREAD)
 
     print(f"  R² = {r2:.4f}")
     print(f"  RMSE = {rmse:.4f}")
@@ -314,7 +314,7 @@ def main():
             subsample=0.8,
             colsample_bytree=0.8,
             random_state=42,
-            n_jobs=-1,
+            n_jobs=REPRO_NTHREAD,
         )),
     ])
     pipe_for_shap.fit(X_c_train, y_c_train)

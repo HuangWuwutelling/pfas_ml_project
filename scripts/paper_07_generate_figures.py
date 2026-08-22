@@ -22,7 +22,7 @@ import os
 import sys
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE
+from _shared_config import NON_FEATURE, REPRO_NTHREAD
 import numpy as np
 import warnings
 warnings.filterwarnings("ignore")
@@ -140,7 +140,7 @@ def fig1_predicted_vs_actual(rows):
     
     # Train
     model = xgb.XGBRegressor(n_estimators=500, max_depth=8, learning_rate=0.05,
-                              subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1)
+                              subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD)
     model.fit(X_train, y_train)
     y_pred = model.predict(X_test)
     
@@ -580,7 +580,7 @@ def figS3_shap_bar(rows):
     
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
     model = xgb.XGBRegressor(n_estimators=500, max_depth=8, learning_rate=0.05,
-                              subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1)
+                              subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD)
     model.fit(X_train, y_train)
     
     import shap
@@ -650,7 +650,7 @@ def figS4_shap_beeswarm(rows):
     
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
     model = xgb.XGBRegressor(n_estimators=500, max_depth=8, learning_rate=0.05,
-                              subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1)
+                              subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD)
     model.fit(X_train, y_train)
     
     X_test_np = np.array(X_test, dtype=np.float64)
@@ -703,7 +703,7 @@ def figS5_simplified_scatter(rows):
         X[:, j] = np.nan_to_num(col_vals, nan=np.nanmedian(col_vals))
     
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42)
-    model = xgb.XGBRegressor(n_estimators=500, max_depth=4, learning_rate=0.05, random_state=42, n_jobs=-1)
+    model = xgb.XGBRegressor(n_estimators=500, max_depth=4, learning_rate=0.05, random_state=42, n_jobs=REPRO_NTHREAD)
     model.fit(X_tr, y_tr)
     y_pred = model.predict(X_te)
     

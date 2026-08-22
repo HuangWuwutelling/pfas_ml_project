@@ -14,6 +14,8 @@ committed ``data/paper/kd_simplified_results.csv`` in place).
 
 from __future__ import annotations
 
+from _shared_config import REPRO_NTHREAD
+
 import argparse
 import csv
 from pathlib import Path
@@ -43,7 +45,7 @@ XGB_PARAMS = dict(
     subsample=0.8,
     colsample_bytree=0.8,
     random_state=RANDOM_STATE,
-    n_jobs=-1,
+    n_jobs=REPRO_NTHREAD,
 )
 
 
@@ -91,7 +93,7 @@ def run(
         y,
         cv=5,
         scoring="r2",
-        n_jobs=-1,
+        n_jobs=REPRO_NTHREAD,
     )
 
     new_row = {

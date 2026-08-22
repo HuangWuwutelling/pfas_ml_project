@@ -23,7 +23,7 @@ warnings.filterwarnings("ignore")
 # Shared constants (paths + feature definitions) — see §13.1-13.3 of
 # reproduction-report-2026-07-25.md.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES, make_xgb  # noqa: E402
+from _shared_config import NON_FEATURE, SOIL_FEATURES, make_xgb, REPRO_NTHREAD, CROSS_VAL_NTHREAD  # noqa: E402
 
 SI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "paper")
 INPUT = os.path.join(SI_DIR, "feature_matrix_kd.csv")
@@ -76,7 +76,7 @@ if __name__ == "__main__":
     X_all, y_all = extract(rows, all_desc)
     print(f"Full model (S6b mode): X={X_all.shape}, excluded columns={NON_FEATURE}")
     model = make_xgb()
-    cv = cross_val_score(model, X_all, y_all, cv=5, scoring='r2')
+    cv = cross_val_score(model, X_all, y_all, cv=5, scoring='r2', n_jobs=CROSS_VAL_NTHREAD)
     print(f"  CV R² = {cv.mean():.4f} +/- {cv.std():.4f}")
 
     # 2. Simplified model (MolWt + Corg + pH + CEC) — see paper §3.5
@@ -85,9 +85,9 @@ if __name__ == "__main__":
     print(f"\nSimplified model (MolWt+Corg+pH+CEC): X={X_s.shape}")
     model_s = xgb.XGBRegressor(
         n_estimators=500, max_depth=4, learning_rate=0.05,
-        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=-1,
+        subsample=0.8, colsample_bytree=0.8, random_state=42, n_jobs=REPRO_NTHREAD,
     )
-    cv_s = cross_val_score(model_s, X_s, y_s, cv=5, scoring='r2')
+    cv_s = cross_val_score(model_s, X_s, y_s, cv=5, scoring='r2', n_jobs=CROSS_VAL_NTHREAD)
     print(f"  CV R² = {cv_s.mean():.4f} +/- {cv_s.std():.4f}")
 
     # Test set R² for simplified model

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import csv
 import importlib.util
+import sys
 from pathlib import Path
 from types import ModuleType
 
@@ -40,6 +41,11 @@ def _load_augment_module() -> ModuleType:
     )
     assert spec and spec.loader, f"Cannot import {AUGMENT_SCRIPT}"
     module = importlib.util.module_from_spec(spec)
+    # Inject scripts/ into sys.path so the module can import _shared_config.
+    # Added 2026-08-04 when REPRO_NTHREAD import was added to augment script.
+    scripts_dir = str(AUGMENT_SCRIPT.parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
     spec.loader.exec_module(module)
     return module
 

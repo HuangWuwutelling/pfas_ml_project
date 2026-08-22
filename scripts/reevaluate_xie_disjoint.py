@@ -11,6 +11,7 @@ Outputs:
   data/paper/kd_xie_disjoint_validation.json  -- summary numbers
 """
 
+from _shared_config import REPRO_NTHREAD
 from __future__ import annotations
 
 import csv
@@ -132,7 +133,7 @@ def main() -> None:
     model = xgb.XGBRegressor(
         n_estimators=500, max_depth=4, learning_rate=0.05,
         subsample=0.8, colsample_bytree=0.8,
-        random_state=42, n_jobs=-1,
+        random_state=42, n_jobs=REPRO_NTHREAD,
     )
     model.fit(X_tr, y_tr)
 

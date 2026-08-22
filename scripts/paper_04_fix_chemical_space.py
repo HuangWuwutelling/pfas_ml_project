@@ -3,6 +3,7 @@ fix chemical space figure: use jointt-SNEreduce (51 + 11Kjoint dimensionality re
 PCAis linear dimensionality reduction, . 
 """
 
+from _shared_config import REPRO_NTHREAD, TSNE_NTHREAD
 import numpy as np
 from sklearn.manifold import TSNE
 from sklearn.decomposition import PCA
@@ -105,7 +106,7 @@ print(f"PCA variance retained: {pca.explained_variance_ratio_.sum():.2%}")
 
 # 7. t-SNE
 print("t-SNE on combined (11K+51)...")
-tsne = TSNE(n_components=2, perplexity=30, random_state=42, n_jobs=-1, verbose=True)
+tsne = TSNE(n_components=2, perplexity=30, random_state=42, n_jobs=TSNE_NTHREAD, verbose=True)
 X_all_tsne = tsne.fit_transform(X_all_pca)
 
 # split

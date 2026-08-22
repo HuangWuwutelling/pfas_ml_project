@@ -38,7 +38,7 @@ OUTPUT_SUMMARY = os.path.join(SI_DIR, "kd_leave_one_out_summary.csv")
 # Shared constants (centralised in scripts/_shared_config.py)
 import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES
+from _shared_config import NON_FEATURE, SOIL_FEATURES, REPRO_NTHREAD, CROSS_VAL_NTHREAD  # noqa: E402
 
 
 def load_data():
@@ -162,7 +162,7 @@ def run_loo(rows, fieldnames, pfas_groups, feature_subset, model_label):
         model = xgb.XGBRegressor(
             n_estimators=500, max_depth=8, learning_rate=0.05,
             subsample=0.8, colsample_bytree=0.8,
-            random_state=42, n_jobs=-1,
+            random_state=42, n_jobs=REPRO_NTHREAD,
         )
         model.fit(X_train, y_train)
         y_pred = model.predict(X_test)
