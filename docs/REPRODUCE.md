@@ -148,8 +148,8 @@ python scripts/paper_06b_loo_combined_fix.py
 **Expected**:
 - RDKit-only LOO pooled R² ≈ **0.565**
 - Combined LOO pooled R² ≈ **0.730**
-- 24/47 PFAS (51%) with positive per-compound R²
-- 13/47 PFAS (28%) with per-compound R² > 0.5
+- 27/47 PFAS (57%) with positive per-compound R²
+- 14/47 PFAS (30%) with per-compound R² > 0.5
 
 ---
 
@@ -193,8 +193,8 @@ python scripts/paper_08_transfer_learning.py
 - `data/paper/kd_transfer_results.csv`
 
 **Expected**:
-- PCA 64D + 9 soil → test R² ≈ 0.861, RPD ≈ 2.69
-- Autoencoder 64D + 9 soil → test R² ≈ 0.859, RPD ≈ 2.68
+- PCA 64D + 9 soil → test R² ≈ 0.86, RPD ≈ 2.67
+- Autoencoder 64D + 9 soil → test R² ≈ 0.85, RPD ≈ 2.58
 - 64 PCA components retain >99.9% of variance (intrinsic dim ≈ 60)
 
 ---
@@ -263,13 +263,13 @@ If you only want to spot-check one number, here is what to look at:
 
 | Paper number | File to check |
 |---|---|
-| R² = 0.868 (test, Model C) | `data/paper/kd_model_results.csv` (last row) |
+| R² = 0.870 (test, Model C) | `data/paper/kd_model_results.csv` (last row) |
 | RPD = 2.78 | `data/paper/kd_model_results.csv` (last row) |
 | LOO R² = 0.730 | `data/paper/kd_leave_one_out_results_combined.csv` (pooled) |
 | Simplified R² = 0.841 | `data/paper/kd_simplified_results.csv` (MolWt+Corg+pH+CEC row) |
 | Top 5 SHAP features | `data/paper/kd_shap_importance.csv` |
 | 47 PFAS per-compound LOO | `data/paper/kd_leave_one_out_results_combined.csv` |
-| 61 HDBSCAN clusters | `data/paper/kd_cluster_validation.csv` (cluster_count column) |
+| 10 HDBSCAN clusters (47-PFAS chemical space) | `data/paper/kd_cluster_validation.csv` (cluster_count column) |
 | 64 PCA components | `scripts/paper_08_transfer_learning.py` (printed output) |
 
 ---
@@ -354,7 +354,7 @@ grep -rn -E "(/home/zaoquan|~/pfas_ml_project)" scripts/ | grep -v _archive
 # Confirm verify_cv runs and reproduces the paper numbers
 source .venv/bin/activate
 python scripts/verify_cv.py
-# (expected: CV_R² ≈ 0.556, simplified test R² ≈ 0.83)
+# (expected: CV_R² ≈ 0.556, simplified test R² ≈ 0.848)
 ```
 
 ---
@@ -435,12 +435,12 @@ These have been fixed and verified end-to-end:
 | # | Issue | Fix |
 |---|---|---|
 | 1 | `prepare_features()` applied median imputation and variance threshold to **all 1,227 rows before `train_test_split`**, meaning the test set participated in computing the median and the variance mask used during inference. The same issue propagated into `cross_val_score` since CV operated on the pre-processed matrix. | Imputation and variance threshold moved into a `sklearn.Pipeline` (`SimpleImputer(strategy="median")` + `VarianceThreshold(threshold=1e-10)` + `XGBRegressor`). The Pipeline is fit on `X_train` only and applied to `X_test` per fold, so the test set no longer influences preprocessing. |
-| 2 | Line 147 comment claimed "stratified split by log Kd bins" but the actual `train_test_split` call did not pass `stratify=...`. | Comment replaced with an accurate description: "row-level random split (random_state=42); measures prediction on *known* PFAS held-out measurements, not unseen compounds — see LOO pooled R² ≈ 0.72 for the unseen-PFAS estimate." |
+| 2 | Line 147 comment claimed "stratified split by log Kd bins" but the actual `train_test_split` call did not pass `stratify=...`. | Comment replaced with an accurate description: "row-level random split (random_state=42); measures prediction on *known* PFAS held-out measurements, not unseen compounds — see LOO pooled R² ≈ 0.73 for the unseen-PFAS estimate." |
 | 3 | SHAP analysis was called on the raw `X_test` (before imputer/variance fit), so feature importances were inconsistent with the model's actual input space. | SHAP now receives `pipe_for_shap[:-1].transform(X_c_test)` (preprocessed) and uses `feat_c_filtered` (variance-filtered feature names). |
 
-**Verified headline numbers after fix (run on 2026-07-23):**
+**Verified headline numbers after fix (run on 2026-07-23; the "Paper" column shows the 2025-07 submission values for drift reference only — current headline values are 0.870 / 0.730 / 0.251, updated in README.md and the current manuscript drafts):**
 
-| Model | Old (pre-fix) | New (Pipeline) | Paper | Δ vs paper |
+| Model | Old (pre-fix) | New (Pipeline) | Paper (2025-07) | Δ vs paper |
 |---|---:|---:|---:|---:|
 | Model A (RDKit) | R²=0.6472 | **R²=0.6472** | 0.647 | +0.000 |
 | Model B (Soil) | R²=0.2448 | **R²=0.2510** | 0.245 | +0.006 |
@@ -488,14 +488,14 @@ python3 scripts/build_xie_overlap_table.py
 python3 scripts/reevaluate_xie_disjoint.py
 # (Optional) Append a 3-feature ablation row to the simplified results table
 python3 scripts/augment_simplified_models.py
-# Main cross-study benchmark (writes fig10_external_validation.png and CSV)
+# Main cross-study benchmark (writes fig7_external_validation.png and CSV)
 python3 scripts/paper_10_external_validation.py
 ```
 
 Outputs:
 - `data/paper/kd_external_validation_xie2024.csv` (1,780 rows; full set)
 - `data/paper/kd_external_validation_xie2024_disjoint.csv` (1,618 rows; strict-overlap-removed subset)
-- `data/paper/fig10_external_validation.png` (1×3 panel: Xie full, Xie full simplified, Xie disjoint simplified)
+- `data/paper/fig7_external_validation.png` (1×3 panel: Xie full, Xie full simplified, Xie disjoint simplified)
 - `data/paper/kd_xie_train_overlap_report.json` (per-source overlap audit)
 - `data/paper/kd_xie_disjoint_validation.json` (disjoint-subset R² summary)
 - `data/paper/tableS5_xie_source_overlap.csv` (supplementary table S5)
