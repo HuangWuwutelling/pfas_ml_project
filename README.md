@@ -15,7 +15,7 @@ Reproducible code for:
 
 ## What this repository contains
 
-- **21 production Python scripts** implementing the full analysis pipeline (Sections 2–3 of the manuscript); plus **4 dedicated cross-study benchmark / audit scripts** (added 2026-07-27) and **18 pytest unit tests** in `tests/`
+- **27 Python scripts** in `scripts/` (21 production scripts implementing the full analysis pipeline (Sections 2–3 of the manuscript) plus 6 supporting scripts for cross-study benchmarks, audits, and figure generation; added incrementally 2026-07-27 → 2026-08-04), **24 pytest unit tests** in `tests/` (5 test files), **44 pinned dependencies** in `requirements.txt`
 - **All input data** for the 47-PFAS benchmark dataset (1,227 K<sub>d</sub> measurements × 451 soils)
 - **EPA PFASMASTER inventory** (~10,972 compounds with valid SMILES) for chemical space expansion
 - **Paper SI** (`es4c13284_si_002.xlsx`, CC BY 4.0) — the single source xlsx from which all K<sub>d</sub> regression inputs are derived
@@ -149,7 +149,7 @@ For detailed step-by-step instructions, see [docs/REPRODUCE.md](docs/REPRODUCE.m
 ### Source 4 (archival, not used in the paper): Morales et al. (2026) field-contaminated soils
 - **File**: `data/source/Morales_2026_SI.xlsx` (4 sheets, 84 field-contaminated soils, CC BY 4.0)
 - **Source**: [Environmental Research 306(1), 125071](https://doi.org/10.1016/j.envres.2026.125071)
-- **Audit artefact only**: the long-format extraction is `data/source/morales_long_reextracted.csv` (re-validated by `scripts/extract_morales_2026.py`; the original `data/source/morales_long.csv` was found to have a PFOS/PFUnDA column mis-assignment, which the re-extracted file fixes). These files are kept in the repository as a reproducible audit trail of the re-extraction work performed 2026-07-26→2026-07-27, but **Morales is not reported in the paper** as a formal benchmark (the field-soil measurement protocol differs structurally from the laboratory batch-equilibrium data used for training, and Morales did not report CEC). The data and extraction script are not called by any active paper pipeline (`paper_10_external_validation.py` no longer imports them).
+- **Audit artefact only**: the long-format extraction is `data/source/morales_long_reextracted.csv` (re-validated by `scripts/extract_morales_2026.py`; an earlier extracted version was found to have a PFOS/PFUnDA column mis-assignment, which the re-extracted file fixes). This file is kept in the repository as a reproducible audit trail of the re-extraction work performed 2026-07-26→2026-07-27, but **Morales is not reported in the paper** as a formal benchmark (the field-soil measurement protocol differs structurally from the laboratory batch-equilibrium data used for training, and Morales did not report CEC). The data and extraction script are not called by any active paper pipeline (`paper_10_external_validation.py` no longer imports them).
 
 ---
 
@@ -168,7 +168,7 @@ For detailed step-by-step instructions, see [docs/REPRODUCE.md](docs/REPRODUCE.m
 │   ├── raw/                        # EPA PFASMASTER (public, 12,039 rows)
 │   ├── processed/                  # 11K PFAS descriptors + fingerprints (GITIGNORED, regenerated)
 │   └── paper/                      # modeling matrices, intermediate results, 13 figures, 13 tables
-├── scripts/                        # 21 production scripts
+├── scripts/                        # 27 scripts (see Scripts section)
 │   ├── paper_00 → paper_09          # core + advanced pipeline
 │   ├── prepare_02 → prepare_03      # 11K pipeline (added 2026-07-23)
 │   ├── verify_cv / verify_cv_final  # headline-number verification
