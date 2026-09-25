@@ -204,3 +204,84 @@ def make_xgb(**overrides):
     from xgboost import XGBRegressor
     cfg = {**XGB_DEFAULT, **overrides}
     return XGBRegressor(**cfg)
+
+
+# ---------------------------------------------------------------------------
+# Multi-model registry (added 2026-09-25)
+# ---------------------------------------------------------------------------
+# Registry of supported model types for the multi-model comparison study
+# (paper_03 model comparison, paper_10 Fu 2025 external validation, etc.).
+# Each entry has: (module_path, class_name, default_params).
+#
+# All models respect REPRO_NTHREAD=1 for deterministic output. The 'random_state'
+# (or equivalent) is set to 42 for reproducibility.
+MODEL_REGISTRY = {
+    "XGBoost": {
+        "module": "xgboost",
+        "class": "XGBRegressor",
+        "default_params": {
+            "n_estimators": 500,
+            "max_depth": 8,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "random_state": 42,
+            "n_jobs": REPRO_NTHREAD,
+        },
+    },
+    "LightGBM": {
+        "module": "lightgbm",
+        "class": "LGBMRegressor",
+        "default_params": {
+            "n_estimators": 500,
+            "max_depth": 8,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "random_state": 42,
+            "n_jobs": REPRO_NTHREAD,
+            "verbose": -1,
+        },
+    },
+    "RandomForest": {
+        "module": "sklearn.ensemble",
+        "class": "RandomForestRegressor",
+        "default_params": {
+            "n_estimators": 500,
+            "max_depth": 8,
+            "random_state": 42,
+            "n_jobs": REPRO_NTHREAD,
+        },
+    },
+    "CatBoost": {
+        "module": "catboost",
+        "class": "CatBoostRegressor",
+        "default_params": {
+            "iterations": 500,
+            "depth": 8,
+            "learning_rate": 0.05,
+            "random_seed": 42,
+            "thread_count": REPRO_NTHREAD,
+            "verbose": 0,
+            "allow_writing_files": False,
+        },
+    },
+}
+
+
+def make_model(model_name, **overrides):
+    """Construct a model instance from MODEL_REGISTRY.
+
+    Usage:
+        from _shared_config import make_model
+        model = make_model("XGBoost")
+        model = make_model("LightGBM", n_estimators=200)
+    """
+    import importlib
+    if model_name not in MODEL_REGISTRY:
+        raise ValueError(f"Unknown model: {model_name}. Available: {list(MODEL_REGISTRY)}")
+    cfg = MODEL_REGISTRY[model_name]
+    module = importlib.import_module(cfg["module"])
+    cls = getattr(module, cfg["class"])
+    params = {**cfg["default_params"], **overrides}
+    return cls(**params)
