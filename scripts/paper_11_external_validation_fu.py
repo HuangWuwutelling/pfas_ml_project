@@ -38,23 +38,32 @@ OUTPUT_SUMMARY = Path(DATA_PAPER) / "kd_fu2025_external_validation_summary.csv"
 
 
 def train_full_model():
-    """Train Model C (Combined 234-feat) on our 1227-row dataset."""
+    """Train Model C (Combined 234-feat) on our 1227-row dataset.
+
+    Returns (model, feat_cols, train_medians) where train_medians is the
+    column-wise median of the training X, recomputed here so the external
+    validation imputer uses TRAINING statistics (not Fu statistics).
+    """
     df = pd.read_csv(TRAIN_FEATURES)
     drop_cols = {"PFAS_name", "log_Kd", "Kd_L_kg", "log_Koc", "_n_soil_missing"}
     feat_cols = [c for c in df.columns if c not in drop_cols]
     X = df[feat_cols].apply(pd.to_numeric, errors="coerce")
     y = df["log_Kd"].astype(float)
+    train_medians = X.median(numeric_only=True)
     # Median impute (consistent with our paper_03)
-    X = X.fillna(X.median(numeric_only=True))
+    X = X.fillna(train_medians)
     model = XGBRegressor(**XGB_DEFAULT)
     model.fit(X, y)
-    return model, feat_cols
+    return model, feat_cols, train_medians
 
 
-def predict_on_fu(model, feat_cols, df_fu, fu_desc):
+def predict_on_fu(model, feat_cols, df_fu, fu_desc, train_medians):
     """Predict log Kd on Fu data using our trained model.
 
     Returns (y_pred_aligned_to_df_fu_index, X_fu). NaN where PFAS lacks descriptors.
+    Imputation uses training-set medians (NOT Fu medians) — critical for an
+    independent external validation: leaking Fu distribution statistics into
+    the imputer would inflate R² and create subtle train/test contamination.
     """
     desc_cols = [c for c in fu_desc.columns if c not in ("PFAS types", "Smiles")]
     desc_lookup = fu_desc.set_index("PFAS types")[desc_cols]
@@ -91,7 +100,11 @@ def predict_on_fu(model, feat_cols, df_fu, fu_desc):
             X_fu[col] = np.nan
     X_fu = X_fu[feat_cols]
     X_fu = X_fu.apply(pd.to_numeric, errors="coerce")
-    X_fu = X_fu.fillna(X_fu.median(numeric_only=True))
+    # Impute using training-set medians. Fill missing columns (not in train
+    # median index, e.g. an entirely-NaN descriptor column in Fu) with NaN;
+    # the median-imputed values then propagate as NaN so the downstream
+    # 'has_no_desc' mask still excludes those rows.
+    X_fu = X_fu.fillna(train_medians)
 
     y_pred = model.predict(X_fu)
     # Replace predictions with NaN where PFAS has no descriptors (rows had all-NaN descriptor block)
@@ -107,12 +120,12 @@ def main():
     fu_desc = pd.read_csv(FU_DESC)
 
     print("Training our Model C on 1227-row training set...")
-    model, feat_cols = train_full_model()
+    model, feat_cols, train_medians = train_full_model()
     print(f"  Trained on {len(feat_cols)} features")
 
     # Predict on Fu data (full model)
     print("Predicting on Fu data with Full 234-feat model...")
-    y_pred_full, X_fu = predict_on_fu(model, feat_cols, df_fu, fu_desc)
+    y_pred_full, X_fu = predict_on_fu(model, feat_cols, df_fu, fu_desc, train_medians)
 
     # Build output
     df_out = df_fu.copy()
@@ -121,9 +134,9 @@ def main():
     # Also train and apply Simplified 4-feat
     print("Training Simplified 4-feat model...")
     df_train = pd.read_csv(TRAIN_FEATURES)
-    X_simple = df_train[SIMPLIFIED_FEATURES].apply(pd.to_numeric, errors="coerce").fillna(
-        df_train[SIMPLIFIED_FEATURES].apply(pd.to_numeric, errors="coerce").median()
-    )
+    simp_train = df_train[SIMPLIFIED_FEATURES].apply(pd.to_numeric, errors="coerce")
+    simp_train_medians = simp_train.median(numeric_only=True)
+    X_simple = simp_train.fillna(simp_train_medians)
     y_train = df_train["log_Kd"].astype(float)
     model_simple = XGBRegressor(**XGB_DEFAULT)
     model_simple.fit(X_simple, y_train)
@@ -144,9 +157,10 @@ def main():
         simp_features_for_fu["MolWt"] = df_fu["PFAS types"].map(
             desc_lookup_simple[molwt_col]
         ).values
-    simp_features_for_fu = simp_features_for_fu.apply(pd.to_numeric, errors="coerce").fillna(
-        simp_features_for_fu.apply(pd.to_numeric, errors="coerce").median()
-    )
+    simp_features_for_fu = simp_features_for_fu.apply(pd.to_numeric, errors="coerce")
+    # Impute using training-set medians, not Fu medians, for the same reason
+    # as the Full path (true external validation; no train/test leakage).
+    simp_features_for_fu = simp_features_for_fu.fillna(simp_train_medians)
     y_pred_simple = model_simple.predict(simp_features_for_fu)
     # Match the Full 234-feat path: rows whose PFAS has no computed descriptor
     # (i.e. MolWt is NaN before imputation) get y_pred_simple = NaN. Without
