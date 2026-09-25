@@ -124,10 +124,18 @@ def train_and_evaluate(model_name, X_train, X_test, y_train, y_test, feat_subset
     cv_r2_std = None
     from sklearn.model_selection import KFold
 
+    # Use a shuffled KFold with the same random_state for both the Pipeline
+    # path (XGBoost / LightGBM / RandomForest) and the manual-CV fallback
+    # (CatBoost, which lacks __sklearn_tags__ and forces cross_val_score to
+    # return NaN). This guarantees all 4 models share the same fold
+    # composition — without it, the default KFold(5, no shuffle) for the
+    # Pipeline path differs from the shuffled KFold used in the fallback,
+    # producing an apples-to-oranges CV std comparison.
+    cv_kf = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+
     def _manual_cv(model_cls_name):
-        kf = KFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
         scores = []
-        for tr_idx, va_idx in kf.split(X_train_sub):
+        for tr_idx, va_idx in cv_kf.split(X_train_sub):
             Xtr = X_train_sub.iloc[tr_idx]
             Xva = X_train_sub.iloc[va_idx]
             ytr = y_train.iloc[tr_idx] if hasattr(y_train, "iloc") else y_train[tr_idx]
@@ -160,7 +168,7 @@ def train_and_evaluate(model_name, X_train, X_test, y_train, y_test, feat_subset
             ("model", make_model(model_name)),
         ])
         cv_scores = cross_val_score(
-            cv_pipe, X_train_sub, y_train, cv=5, scoring="r2", n_jobs=REPRO_NTHREAD
+            cv_pipe, X_train_sub, y_train, cv=cv_kf, scoring="r2", n_jobs=REPRO_NTHREAD
         )
         if np.all(~np.isnan(cv_scores)):
             cv_r2_mean = round(float(cv_scores.mean()), 4)

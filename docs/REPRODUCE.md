@@ -581,12 +581,12 @@ Headline results (verified 2026-09-25):
 
 | Model | RDKit-only | Soil-only | Combined | Combined CV R² |
 |---|---:|---:|---:|---:|
-| XGBoost | 0.6463 | 0.2501 | **0.8703** | 0.8214 ± 0.039 |
-| LightGBM | 0.6496 | 0.2749 | 0.8789 | 0.8361 ± 0.032 |
-| RandomForest | 0.6511 | 0.2857 | 0.8394 | 0.8065 ± 0.043 |
-| CatBoost | 0.6477 | 0.2763 | **0.8797** | 0.8429 ± 0.008 |
+| XGBoost | 0.6463 | 0.2501 | **0.8703** | 0.8330 ± 0.0073 |
+| LightGBM | 0.6496 | 0.2749 | 0.8789 | 0.8404 ± 0.0122 |
+| RandomForest | 0.6511 | 0.2857 | 0.8394 | 0.8069 ± 0.0171 |
+| CatBoost | 0.6477 | 0.2763 | **0.8797** | 0.8429 ± 0.0084 |
 
-All four combined-variant R² fall within [0.84, 0.88]; max − min = 0.041 — the predictive signal is **not** specific to one boosting algorithm. XGBoost R² = 0.8703 reproduces the paper's headline figure byte-identically.
+All four combined-variant R² fall within [0.81, 0.85]; max − min = 0.0360 — the predictive signal is **not** specific to one boosting algorithm. XGBoost R² = 0.8703 reproduces the paper's headline figure byte-identically.
 
 **Implementation notes:**
 - `MODEL_REGISTRY` and `make_model()` in `scripts/_shared_config.py` (added 2026-09-25) provide a uniform interface for all 4 models; `REPRO_NTHREAD=1` is set on every model.
