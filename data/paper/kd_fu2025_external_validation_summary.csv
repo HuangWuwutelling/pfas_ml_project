@@ -1,0 +1,3 @@
+model,n,r2,rmse
+Full 146-feat,5814,0.6404,0.5123
+Simplified 4-feat,5868,0.6073,0.5365
