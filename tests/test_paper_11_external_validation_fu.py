@@ -28,11 +28,16 @@ def test_summary_file_exists():
 
 
 def test_summary_has_positive_r2():
-    """R-squared should be > +0.40 (weak but positive cross-study signal)."""
+    """R-squared should be > +0.40 (weak but positive cross-study signal)
+    for BOTH the Full 234-feat and the Simplified 4-feat rows. The previous
+    implementation only checked df.iloc[0], which would silently pass if the
+    row order changed or one variant collapsed to a low R².
+    """
     output = Path(__file__).resolve().parent.parent / "data" / "paper" / "kd_fu2025_external_validation_summary.csv"
     df = pd.read_csv(output)
-    r2 = df.iloc[0]["r2"]
-    assert r2 > 0.40, f"R-squared too low: {r2}, expected >0.40"
+    assert (df["r2"] > 0.40).all(), (
+        f"At least one model has r² <= 0.40:\n{df.to_string(index=False)}"
+    )
 
 
 def test_summary_has_simplified_and_full():

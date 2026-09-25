@@ -42,9 +42,14 @@ def test_no_na_string_smiles():
     PFAS_Properties.csv uses 'N.A.' to mark 'no SMILES available'. The
     enrich script must filter these to NaN; otherwise downstream
     RDKit/PaDEL crashes on 8:2 FtSaB (49 rows).
+
+    The script's INVALID_SMILES_MARKERS set includes the empty string '',
+    which we explicitly check here too — an empty Smiles cell from a
+    mapped PFAS whose Smiles column is blank would otherwise pass the
+    previous narrower check.
     """
     df = enrich_fu_data_with_smiles()
-    invalid = {"N.A.", "N/A", "NA"}
+    invalid = {"N.A.", "N/A", "NA", ""}
     bad = df[df["Smiles"].isin(invalid)]
     assert len(bad) == 0, (
         f"Found {len(bad)} rows with invalid SMILES markers; "
