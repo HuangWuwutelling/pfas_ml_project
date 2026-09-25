@@ -518,6 +518,109 @@ The Xie 2024 R² of 0.783 (full set) and 0.778 (disjoint subset) confirm the pap
 
 **Note on Morales et al. (2026).** The field-contaminated-soil data of Morales et al. (Environ. Res. 306, 125071) was considered as a field-domain reference but is **not** included in the formal cross-study benchmark. The decision was made because (i) Morales did not report CEC, which is one of the four features in the simplified model, and (ii) the field-soil measurement protocol differs structurally from the laboratory batch-equilibrium data used for training. The Morales SI (`data/source/Morales_2026_SI.xlsx`, CC BY 4.0) and the re-extracted long-format CSV (`data/source/morales_long_reextracted.csv`, produced by `scripts/extract_morales_2026.py`) are retained in the repository as a reproducible audit trail of the re-extraction work, but no script in the active paper pipeline imports them.
 
+## 17b. Cross-study benchmark against Fu et al. 2025 (added 2026-09-25)
+
+`scripts/paper_11_*.py` runs the paper-trained XGBoost models against the Fu et al. (2025) [12] compilation:
+
+- **Fu et al. (2025)** [12] (Environ. Sci. Technol. 59, 17699–17710): 44 PFAS, 5,868 raw *K*<sub>d</sub> measurements, 405 soils, 35 literature reports. Their model: LightGBM with RDKit descriptors (10-fold CV R² = 0.89).
+
+**Note on inputs.** The Fu 2025 raw data lives in `D:\Workspace\pfas_ml_project\fu2025_data\` (project parent, outside the repo). It is exposed to the repo via a Windows directory symlink `data/source/fu2025` (created with `cmd /c "mklink /D"`). The symlink is intentionally not committed; on re-clone the user must run:
+
+```bash
+# PowerShell: New-Item -ItemType Junction -Target "D:\Workspace\pfas_ml_project\fu2025_data\PFAS-Soil-Kd V1.0" -Path "data\source\fu2025"
+# Or Git Bash: cmd //c "mklink /D data\\source\\fu2025 \"D:\\Workspace\\pfas_ml_project\\fu2025_data\\PFAS-Soil-Kd V1.0\""
+# (Note: Git-Bash path quoting of the inner backslashes is fragile; using a .bat helper is recommended.)
+```
+
+Run with:
+
+```bash
+.venv/Scripts/python.exe -u scripts/paper_11_name_mapping.py     # Fu → our 51-PFAS name dict
+.venv/Scripts/python.exe -u scripts/paper_11_enrich_smiles.py    # add SMILES, filter N.A.
+.venv/Scripts/python.exe -u scripts/paper_11_calc_descriptors_fu.py  # 217+8 = 225 RDKit descriptors
+.venv/Scripts/python.exe -u scripts/paper_11_external_validation_fu.py  # our XGBoost on Fu
+.venv/Scripts/python.exe -u scripts/paper_11_overlap_audit.py    # strict-overlap audit (1227-row anchor)
+```
+
+Outputs (in `data/paper/`):
+- `descriptors_fu2025.csv` — 42 PFAS × 227 cols (217 RDKit + 8 PFAS-specific custom + 2 ID)
+- `kd_fu2025_external_validation.csv` — 5,868 rows; per-row predictions for both model variants
+- `kd_fu2025_external_validation_summary.csv` — R² headline (full + simplified)
+- `kd_fu2025_disjoint_validation.csv` — 5,289 rows; strict-overlap-removed subset
+- `kd_fu2025_overlap_report.json` — source-overlap audit (PFAS + pH ± 0.05 + OC ± 0.05 + log₁₀ *K*<sub>d</sub> ± 0.005)
+
+Headline results (verified 2026-09-25):
+
+| Dataset | Model | n | R² | RMSE |
+|---|---|---:|---:|---:|
+| Paper training (in-sample) | Simplified 4-feat | 1,227 | 0.84 | — |
+| Fu 2025 — full set | Full 146-feat | 5,814 | **+0.640** | 0.512 |
+| Fu 2025 — full set | Simplified 4-feat | 5,868 | **+0.607** | 0.537 |
+| Fu 2025 — disjoint subset (5,289 rows) | Full 146-feat | 5,236 | +0.601 | — |
+| Fu 2025 — disjoint subset (5,289 rows) | Simplified 4-feat | 5,289 | +0.558 | — |
+
+The +0.24 drop relative to the in-sample R² = 0.84 is consistent with cross-study domain shift. The 49 rows of `8:2 FtSaB` whose source-PFAS_Properties SMILES is the literal string `"N.A."` are filtered out before descriptor computation (`paper_11_enrich_smiles.py`); one additional PFAS (`6:2 FtSaAm`) fails RDKit parsing, leaving 42 of 44 Fu PFAS with computed descriptors.
+
+## 17c. Multi-model comparison (added 2026-09-25)
+
+`scripts/paper_03b_model_comparison.py` benchmarks four ML algorithms on the same 1,227-row training set under matched preprocessing (median imputation + VarianceThreshold), across three feature-set variants:
+
+- **A (RDKit-only)**: 217 RDKit molecular descriptors
+- **B (soil-only)**: 9 soil properties (pH, Corg, CEC, Sand, Silt, Clay, Fe, Al, Mn)
+- **C (combined)**: A + B (234 features)
+
+Run with:
+
+```bash
+.venv/Scripts/python.exe -u scripts/paper_03b_model_comparison.py
+```
+
+Output: `data/paper/kd_model_results_comparison.csv` (12 rows = 4 models × 3 variants; R², RMSE, 5-fold CV R² ± std).
+
+Headline results (verified 2026-09-25):
+
+| Model | RDKit-only | Soil-only | Combined | Combined CV R² |
+|---|---:|---:|---:|---:|
+| XGBoost | 0.6463 | 0.2501 | **0.8703** | 0.8214 ± 0.039 |
+| LightGBM | 0.6496 | 0.2749 | 0.8789 | 0.8361 ± 0.032 |
+| RandomForest | 0.6511 | 0.2857 | 0.8394 | 0.8065 ± 0.043 |
+| CatBoost | 0.6477 | 0.2763 | **0.8797** | 0.8429 ± 0.008 |
+
+All four combined-variant R² fall within [0.84, 0.88]; max − min = 0.041 — the predictive signal is **not** specific to one boosting algorithm. XGBoost R² = 0.8703 reproduces the paper's headline figure byte-identically.
+
+**Implementation notes:**
+- `MODEL_REGISTRY` and `make_model()` in `scripts/_shared_config.py` (added 2026-09-25) provide a uniform interface for all 4 models; `REPRO_NTHREAD=1` is set on every model.
+- LightGBM 4.5 + sklearn 1.9 compatibility requires a small monkey-patch (`_patch_lightgbm_sklearn_compat`) at the top of the script to rename the obsolete `force_all_finite` kwarg.
+- CatBoost 1.2.8 lacks `__sklearn_tags__` (required by sklearn 1.6+), so the script falls back to a manual K-fold CV loop whenever Pipeline-based `cross_val_score` returns NaN.
+
+**Dependency versions (verified 2026-09-25):**
+- `lightgbm==4.5.0`
+- `catboost==1.2.8` (brief said 1.2.5; pinned to 1.2.8 to clear numpy 2.4.6 ABI mismatch — 1.2.8 is the first 1.2.x with full numpy 2.0 support; downgrading numpy is not feasible because torch 2.12.1+cpu, pandas 3.0.3, and scipy 1.17.1 all require numpy 2.x)
+
+## 17d. Head-group chemistry analysis (added 2026-09-25)
+
+`scripts/paper_12_head_group_analysis.py` quantifies the effect of PFAS head-group chemistry on *K*<sub>d</sub> at matched molecular weight (carbon number):
+
+```bash
+.venv/Scripts/python.exe -u scripts/paper_12_head_group_analysis.py
+```
+
+Outputs (in `data/paper/`):
+- `head_group_effect_table.csv` — per-(carbon-bin × subfamily) mean / std / median log *K*<sub>d</sub>
+- `head_group_anova.csv` — one-way ANOVA per carbon bin (F-statistic, p-value)
+- `head_group_boxplot.png` — boxplots of log *K*<sub>d</sub> by subfamily at common carbon numbers
+
+Headline results (verified 2026-09-25): 4 of 12 carbon bins with ≥ 2 subfamilies are significant at p < 0.05 —
+
+| Carbon bin | n | # subfam | F | p |
+|---:|---:|---:|---:|---:|
+| C=8 | 550 | 4 | **96.67** | 3.4 × 10⁻⁵⁰ |
+| C=10 | 73 | 4 | **16.68** | 3.0 × 10⁻⁸ |
+| C=6 | 122 | 3 | 4.32 | 0.0155 |
+| C=9 | 45 | 2 | 4.56 | 0.0386 |
+
+C=8 and C=10 dominate (largest samples, broadest head-group diversity). At matched MW, PFSAs show higher log *K*<sub>d</sub> than PFCAs (sulfonate > carboxylate), and FOSAs fall closer to PFCAs (consistent with a different sorption mechanism than the charged head groups).
+
 ## 18. Deterministic Reproduction (verified 2026-08-04)
 
 All training and inference operations in this pipeline run on a **single thread** to guarantee byte-identical output across runs, machines, and operating systems (given identical Python + library versions).
