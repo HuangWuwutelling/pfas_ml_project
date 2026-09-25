@@ -155,7 +155,7 @@ def main():
     from sklearn.metrics import r2_score, mean_squared_error
 
     y_true = pd.to_numeric(disjoint["logKd"], errors="coerce").values
-    for label, col in [("Full 146-feat", "y_pred_full"), ("Simplified 4-feat", "y_pred_simplified")]:
+    for label, col in [("Full 234-feat", "y_pred_full"), ("Simplified 4-feat", "y_pred_simplified")]:
         y_pred = pd.to_numeric(disjoint[col], errors="coerce").values
         valid = ~(np.isnan(y_pred) | np.isnan(y_true))
         r2 = r2_score(y_true[valid], y_pred[valid])
@@ -169,7 +169,7 @@ def main():
 
     print()
     print("Disjoint subset performance:")
-    print(f"  Full 146-feat:    R^2 = {report['disjoint_Full_146_feat_r2']:+.4f}")
+    print(f"  Full 234-feat:    R^2 = {report['disjoint_Full_234_feat_r2']:+.4f}")
     print(f"  Simplified 4-feat: R^2 = {report['disjoint_Simplified_4_feat_r2']:+.4f}")
 
 

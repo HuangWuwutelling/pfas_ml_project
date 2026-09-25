@@ -554,9 +554,9 @@ Headline results (verified 2026-09-25):
 | Dataset | Model | n | R² | RMSE |
 |---|---|---:|---:|---:|
 | Paper training (in-sample) | Simplified 4-feat | 1,227 | 0.84 | — |
-| Fu 2025 — full set | Full 146-feat | 5,814 | **+0.640** | 0.512 |
+| Fu 2025 — full set | Full 234-feat | 5,814 | **+0.640** | 0.512 |
 | Fu 2025 — full set | Simplified 4-feat | 5,868 | **+0.607** | 0.537 |
-| Fu 2025 — disjoint subset (5,289 rows) | Full 146-feat | 5,236 | +0.601 | — |
+| Fu 2025 — disjoint subset (5,289 rows) | Full 234-feat | 5,235 | +0.601 | — |
 | Fu 2025 — disjoint subset (5,289 rows) | Simplified 4-feat | 5,289 | +0.558 | — |
 
 The +0.24 drop relative to the in-sample R² = 0.84 is consistent with cross-study domain shift. The 49 rows of `8:2 FtSaB` whose source-PFAS_Properties SMILES is the literal string `"N.A."` are filtered out before descriptor computation (`paper_11_enrich_smiles.py`); one additional PFAS (`6:2 FtSaAm`) fails RDKit parsing, leaving 42 of 44 Fu PFAS with computed descriptors.

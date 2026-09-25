@@ -40,5 +40,5 @@ def test_summary_has_simplified_and_full():
     output = Path(__file__).resolve().parent.parent / "data" / "paper" / "kd_fu2025_external_validation_summary.csv"
     df = pd.read_csv(output)
     models = set(df["model"])
-    assert "Full 146-feat" in models, "Missing full model in summary"
+    assert "Full 234-feat" in models, "Missing full model in summary"
     assert "Simplified 4-feat" in models, "Missing simplified model in summary"

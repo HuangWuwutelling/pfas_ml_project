@@ -16,8 +16,8 @@
     "logkd_col": "log_Kd",
     "n_train_rows": 1227
   },
-  "disjoint_Full_146_feat_r2": 0.6014,
-  "disjoint_Full_146_feat_rmse": 0.5328,
+  "disjoint_Full_234_feat_r2": 0.6014,
+  "disjoint_Full_234_feat_rmse": 0.5328,
   "disjoint_Simplified_4_feat_r2": 0.5582,
   "disjoint_Simplified_4_feat_rmse": 0.5626
 }

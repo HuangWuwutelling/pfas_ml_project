@@ -7,7 +7,9 @@ This is an INDEPENDENT external validation:
 - Test: Fu 2025 (44 PFAS, 5868 rows) - independent meta-analysis
 
 Two model variants:
-- Full 146-feat (RDKit + soil)
+- Full 234-feat (RDKit + soil, all columns of feature_matrix_kd.csv;
+  the 88 zero-variance columns add no signal so R² matches the post-Threshold
+  146-feature Model C byte-for-byte)
 - Simplified 4-feat (MolWt + Corg + pH + CEC)
 """
 import sys
@@ -36,7 +38,7 @@ OUTPUT_SUMMARY = Path(DATA_PAPER) / "kd_fu2025_external_validation_summary.csv"
 
 
 def train_full_model():
-    """Train Model C (Combined 146-feat) on our 1227-row dataset."""
+    """Train Model C (Combined 234-feat) on our 1227-row dataset."""
     df = pd.read_csv(TRAIN_FEATURES)
     drop_cols = {"PFAS_name", "log_Kd", "Kd_L_kg", "log_Koc", "_n_soil_missing"}
     feat_cols = [c for c in df.columns if c not in drop_cols]
@@ -109,7 +111,7 @@ def main():
     print(f"  Trained on {len(feat_cols)} features")
 
     # Predict on Fu data (full model)
-    print("Predicting on Fu data with Full 146-feat model...")
+    print("Predicting on Fu data with Full 234-feat model...")
     y_pred_full, X_fu = predict_on_fu(model, feat_cols, df_fu, fu_desc)
 
     # Build output
@@ -156,7 +158,7 @@ def main():
     # Compute R-squared headline
     y_true = df_out["logKd"].astype(float).values
     summary_rows = []
-    for label, col in [("Full 146-feat", "y_pred_full"), ("Simplified 4-feat", "y_pred_simplified")]:
+    for label, col in [("Full 234-feat", "y_pred_full"), ("Simplified 4-feat", "y_pred_simplified")]:
         y_pred = df_out[col].astype(float).values
         valid = ~(np.isnan(y_pred) | np.isnan(y_true))
         r2 = r2_score(y_true[valid], y_pred[valid])
