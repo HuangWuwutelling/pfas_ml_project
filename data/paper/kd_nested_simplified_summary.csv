@@ -1,0 +1,2 @@
+model,features,n_pfas,n_positive_r2,pooled_r2,pooled_rmse,mean_per_pf_r2,median_per_pf_r2,nested,feature_selection
+Simplified 4-feat (nested LOO),MolWt + Corg_% + pH + CEC,47,20,0.6092,0.5741,-1.1148,-0.1786,True,pre-specified (no per-fold SHAP)
