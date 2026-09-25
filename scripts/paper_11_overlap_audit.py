@@ -15,7 +15,11 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-TRAIN_DATA = PROJECT_ROOT / "data" / "paper" / "Final_data.csv"
+# Train against the actually-trained 1227-row feature matrix (not the 1849-row
+# Final_data.csv superset) so the disjoint-subset claim reflects the artefact
+# the model actually saw.
+import _shared_config
+TRAIN_DATA = Path(_shared_config.FEATURE_MATRIX)
 FU_PRED = PROJECT_ROOT / "data" / "paper" / "kd_fu2025_external_validation.csv"
 OUTPUT_REPORT = PROJECT_ROOT / "data" / "paper" / "kd_fu2025_overlap_report.json"
 OUTPUT_DISJOINT = PROJECT_ROOT / "data" / "paper" / "kd_fu2025_disjoint_validation.csv"
