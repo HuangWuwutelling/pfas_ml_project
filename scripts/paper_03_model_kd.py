@@ -34,7 +34,7 @@ OUTPUT_SHAP = os.path.join(SI_DIR, "kd_shap_importance.csv")
 # reproduction-report-2026-07-25.md). Importing rather than redefining eliminates
 # drift across the 21 scripts.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _shared_config import NON_FEATURE, SOIL_FEATURES as SOIL_FEATURE_NAMES, REPRO_NTHREAD
+from _shared_config import NON_FEATURE, SOIL_FEATURES as SOIL_FEATURE_NAMES, REPRO_NTHREAD, XGB_DEFAULT
 
 
 def load_data():
@@ -414,15 +414,7 @@ def _recompute_model_c_cv_on_xtrain(rows, all_fieldnames):
     pipe = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("variance", VarianceThreshold(threshold=1e-10)),
-        ("xgb", xgb.XGBRegressor(
-            n_estimators=500,
-            max_depth=8,
-            learning_rate=0.05,
-            subsample=0.8,
-            colsample_bytree=0.8,
-            random_state=42,
-            n_jobs=REPRO_NTHREAD,
-        )),
+        ("xgb", xgb.XGBRegressor(**XGB_DEFAULT)),
     ])
     cv_scores = cross_val_score(pipe, X_train, y_train, cv=5, scoring="r2", n_jobs=REPRO_NTHREAD)
     cv_mean = float(cv_scores.mean())

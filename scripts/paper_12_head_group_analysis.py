@@ -63,7 +63,15 @@ def main():
     print(f"Total rows: {len(df)}")
     print(f"Focus rows: {len(df_focus)}")
 
-    # Bin by carbon number
+    # Bin by carbon number. Drop rows whose c_number is NaN before casting
+    # to int — without this, a polymer mixture (e.g. polymeric PFAS without a
+    # clean C-count formula) would crash the script with a TypeError on
+    # `.astype(int)`.
+    n_before = len(df_focus)
+    df_focus = df_focus.dropna(subset=["c_number"]).copy()
+    n_dropped = n_before - len(df_focus)
+    if n_dropped:
+        print(f"  dropped {n_dropped} rows with NaN c_number (polymer/oligomer)")
     df_focus["c_bin"] = df_focus["c_number"].round().astype(int)
 
     # Per-subfamily mean log Kd
