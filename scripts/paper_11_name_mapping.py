@@ -22,14 +22,23 @@ import csv
 import json
 import os
 import sys
-from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Pull path constants from the shared config to avoid drift across the
+# 21-script pipeline (see _shared_config.py docstring). Falls back to
+# project-relative paths if the shared module cannot be imported.
+try:
+    from _shared_config import PROJECT_ROOT, PFAS_PROPERTIES  # noqa: F401
+except ImportError:
+    PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+    PFAS_PROPERTIES = os.path.join(PROJECT_ROOT, "data", "paper", "PFAS_Properties.csv")
 
-FU_DATA = PROJECT_ROOT / "data" / "source" / "fu2025" / "Data" / "All 5868 pieces of raw data.xlsx"
-OUR_PFAS = PROJECT_ROOT / "data" / "paper" / "PFAS_Properties.csv"
-OUTPUT = PROJECT_ROOT / "data" / "source" / "fu2025" / "fu_name_to_our_name.json"
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "scripts"))
+
+FU_DATA = os.path.join(PROJECT_ROOT, "data", "source", "fu2025", "Data",
+                       "All 5868 pieces of raw data.xlsx")
+OUR_PFAS = PFAS_PROPERTIES
+OUTPUT = os.path.join(PROJECT_ROOT, "data", "source", "fu2025",
+                      "fu_name_to_our_name.json")
 
 # Manual name mapping (verified 2026-09-25 from data inspection)
 KNOWN_EQUIVALENCES = {
@@ -101,7 +110,7 @@ def build_name_mapping():
 
 def main():
     mapping = build_name_mapping()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     with open(OUTPUT, "w", encoding="utf-8") as f:
         json.dump(mapping, f, indent=2, ensure_ascii=False)
 

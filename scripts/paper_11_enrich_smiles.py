@@ -3,25 +3,52 @@
 Add SMILES column to Fu 2025 raw data using our name mapping.
 """
 import json
+import os
 import sys
-from pathlib import Path
 
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Pull path constants from the shared config to avoid drift across the
+# 21-script pipeline (see _shared_config.py docstring). Falls back to
+# project-relative paths if the shared module cannot be imported.
+try:
+    from _shared_config import PROJECT_ROOT, PFAS_PROPERTIES  # noqa: F401
+except ImportError:
+    PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+    PFAS_PROPERTIES = os.path.join(PROJECT_ROOT, "data", "paper", "PFAS_Properties.csv")
 
-FU_DATA = PROJECT_ROOT / "data" / "source" / "fu2025" / "Data" / "All 5868 pieces of raw data.xlsx"
-MAPPING = PROJECT_ROOT / "data" / "source" / "fu2025" / "fu_name_to_our_name.json"
-OUR_PFAS = PROJECT_ROOT / "data" / "paper" / "PFAS_Properties.csv"
-OUTPUT = PROJECT_ROOT / "data" / "source" / "fu2025" / "fu_raw_with_smiles.csv"
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "scripts"))
+
+FU_DATA = os.path.join(PROJECT_ROOT, "data", "source", "fu2025", "Data",
+                       "All 5868 pieces of raw data.xlsx")
+MAPPING = os.path.join(PROJECT_ROOT, "data", "source", "fu2025",
+                       "fu_name_to_our_name.json")
+OUR_PFAS = PFAS_PROPERTIES
+OUTPUT = os.path.join(PROJECT_ROOT, "data", "source", "fu2025",
+                      "fu_raw_with_smiles.csv")
+
+# Markers in the PFAS_Properties.csv "Smiles" column that indicate
+# "no SMILES available" rather than a real SMILES string. The CSV uses
+# "N.A." literally in the cell; downstream code (RDKit / PaDEL) would
+# crash on these. Normalise all such markers to NaN so that
+# n_with_smiles reflects the true count of usable SMILES.
+INVALID_SMILES_MARKERS = {"N.A.", "N/A", "NA", ""}
 
 
 def _load_smiles_table():
-    """Load our PFAS table and return dict: PFAS_name → SMILES."""
+    """Load our PFAS table and return dict: PFAS_name → SMILES.
+
+    Invalid markers ("N.A.", "N/A", "NA", empty / whitespace-only) are
+    normalised to NaN so that downstream chemistry/descriptor code never
+    sees them as valid SMILES.
+    """
     df = pd.read_csv(OUR_PFAS)
     df["PFAS abbreviation"] = df["PFAS abbreviation"].str.strip()
     df["Smiles"] = df["Smiles"].str.strip()
+    # Convert invalid markers to NaN
+    df.loc[df["Smiles"].isna(), "Smiles"] = pd.NA
+    invalid_mask = df["Smiles"].str.upper().isin({m.upper() for m in INVALID_SMILES_MARKERS})
+    df.loc[invalid_mask, "Smiles"] = pd.NA
     return dict(zip(df["PFAS abbreviation"], df["Smiles"]))
 
 
@@ -46,7 +73,7 @@ def enrich_fu_data_with_smiles():
 
 def main():
     df = enrich_fu_data_with_smiles()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     df.to_csv(OUTPUT, index=False)
     n_total = len(df)
     n_with_smiles = df["Smiles"].notna().sum()

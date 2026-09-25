@@ -34,3 +34,19 @@ def test_at_least_30_pfas_have_smiles():
     df = enrich_fu_data_with_smiles()
     mapped = df[df["Smiles"].notna() & (df["Smiles"] != "")]["PFAS types"].nunique()
     assert mapped >= 30, f"Only {mapped} PFAS have SMILES, expected >=30"
+
+
+def test_no_na_string_smiles():
+    """No row should carry a literal 'N.A.' (or similar marker) SMILES.
+
+    PFAS_Properties.csv uses 'N.A.' to mark 'no SMILES available'. The
+    enrich script must filter these to NaN; otherwise downstream
+    RDKit/PaDEL crashes on 8:2 FtSaB (49 rows).
+    """
+    df = enrich_fu_data_with_smiles()
+    invalid = {"N.A.", "N/A", "NA"}
+    bad = df[df["Smiles"].isin(invalid)]
+    assert len(bad) == 0, (
+        f"Found {len(bad)} rows with invalid SMILES markers; "
+        f"first offenders: {bad[['PFAS types', 'Smiles']].head().to_dict('records')}"
+    )
