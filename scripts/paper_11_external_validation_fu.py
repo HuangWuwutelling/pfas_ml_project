@@ -148,6 +148,15 @@ def main():
         simp_features_for_fu.apply(pd.to_numeric, errors="coerce").median()
     )
     y_pred_simple = model_simple.predict(simp_features_for_fu)
+    # Match the Full 234-feat path: rows whose PFAS has no computed descriptor
+    # (i.e. MolWt is NaN before imputation) get y_pred_simple = NaN. Without
+    # this, Simplified would silently report n=5868 while Full reports n=5814.
+    has_no_desc_simple = (
+        ~df_fu["PFAS types"].isin(set(desc_lookup_simple.index)).values
+        if molwt_col
+        else np.ones(len(df_fu), dtype=bool)
+    )
+    y_pred_simple = np.where(has_no_desc_simple, np.nan, y_pred_simple)
     df_out["y_pred_simplified"] = y_pred_simple
 
     # Save predictions
