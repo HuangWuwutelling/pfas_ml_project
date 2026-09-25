@@ -1,0 +1,23 @@
+{
+  "n_fu_total": 5868,
+  "n_overlap_strict": 579,
+  "n_disjoint": 5289,
+  "disjoint_subset_size": 5289,
+  "pct_overlap": 9.87,
+  "tolerances": {
+    "ph": 0.05,
+    "oc_pct": 0.05,
+    "log10_kd": 0.005
+  },
+  "info": {
+    "pfas_col": "PFAS (abreviation)",
+    "ph_col": "pH (measured)",
+    "oc_col": "Corg (%)",
+    "logkd_col": "log Kd ([-])",
+    "n_train_rows": 1849
+  },
+  "disjoint_Full_146_feat_r2": 0.6014,
+  "disjoint_Full_146_feat_rmse": 0.5328,
+  "disjoint_Simplified_4_feat_r2": 0.5582,
+  "disjoint_Simplified_4_feat_rmse": 0.5626
+}
