@@ -63,10 +63,23 @@ def load_fu_pfas_names():
     import openpyxl
     wb = openpyxl.load_workbook(FU_DATA, read_only=True)
     ws = wb["Sheet1"]
+    # Resolve the PFAS name column by name (header row) instead of a hardcoded
+    # column index — the index '10' breaks silently if Fu re-orders their xlsx.
+    header = next(ws.iter_rows(min_row=1, max_row=1, values_only=True))
+    pfas_col_idx = None
+    for i, h in enumerate(header):
+        if h is not None and str(h).strip() == "PFAS types":
+            pfas_col_idx = i
+            break
+    if pfas_col_idx is None:
+        raise RuntimeError(
+            f"'PFAS types' column not found in Fu xlsx header: {header}"
+        )
     names = set()
-    for i, row in enumerate(ws.iter_rows(min_row=2, values_only=True)):
-        if row[10]:
-            names.add(str(row[10]).strip())
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        val = row[pfas_col_idx] if pfas_col_idx < len(row) else None
+        if val:
+            names.add(str(val).strip())
     return sorted(names)
 
 
