@@ -11,12 +11,12 @@ Outputs:
   data/paper/kd_xie_disjoint_validation.json  -- summary numbers
 """
 
-from _shared_config import REPRO_NTHREAD
 from __future__ import annotations
 
 import csv
 import json
 import math
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -25,9 +25,12 @@ import pandas as pd
 import xgboost as xgb
 from sklearn.metrics import mean_squared_error, r2_score
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _shared_config import REPRO_NTHREAD, XIE_TABLE5_CACHE  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 TRAIN = ROOT / "data/paper/Final_data.csv"
-XIE = Path("/tmp/xie2024_table5.csv")
+XIE = Path(XIE_TABLE5_CACHE)
 FEATURE_MATRIX = ROOT / "data/paper/feature_matrix_kd.csv"
 PFAS_PROPS = ROOT / "data/paper/PFAS_Properties.csv"
 REPORT = ROOT / "data/paper/kd_xie_disjoint_validation.json"

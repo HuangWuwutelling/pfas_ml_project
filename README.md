@@ -19,7 +19,7 @@ Reproducible code for:
 - **All input data** for the 47-PFAS benchmark dataset (1,227 K<sub>d</sub> measurements × 451 soils)
 - **EPA PFASMASTER inventory** (~10,972 compounds with valid SMILES) for chemical space expansion
 - **Paper SI** (`es4c13284_si_002.xlsx`, CC BY 4.0) — the single source xlsx from which all K<sub>d</sub> regression inputs are derived
-- **Xie 2024 SI** — **NOT** bundled (Elsevier, all rights reserved); users download from [DOI 10.1016/j.scitotenv.2024.176575](https://doi.org/10.1016/j.scitotenv.2024.176575); auto-extracted to `/tmp/xie2024_table5.csv` on first run
+- **Xie 2024 SI** — the SI document itself is **NOT** bundled (Elsevier, all rights reserved); users download it from [DOI 10.1016/j.scitotenv.2024.176575](https://doi.org/10.1016/j.scitotenv.2024.176575). Its Table 5 is extracted to `data/paper/xie2024_table5.csv`, which **is** committed — so the cross-study benchmark and its tests run on a fresh clone without the SI file.
 - **Fu 2025 SI** — **NOT** bundled (contains the authors' trained models); users download from [DOI 10.1021/acs.est.4c11313](https://doi.org/10.1021/acs.est.4c11313) and extract to `data/source/fu2025/` for the independent external validation
 - **23 publication figures** (main + supplementary + graphical abstract) — already generated under `data/paper/`
 - **34 result tables** — already generated under `data/paper/`
@@ -89,8 +89,8 @@ python scripts/paper_07_generate_figures.py       # 6 main + 4 SI figures
 python scripts/gen_si_figs_s1s2.py                # 2 more SI figures
 python scripts/gen_graphical_abstract.py          # graphical abstract
 
-# 7. Cross-study benchmark on Xie 2024 (§3.8) — requires Xie SI to be present
-#    (Elsevier, not redistributable; see "License" section for download).
+# 7. Cross-study benchmark on Xie 2024 (§3.8) — uses the committed Table 5 extract;
+#    the Xie SI itself is only needed if you want to re-extract it (see "License").
 python scripts/check_xie_train_overlap.py         # audit training-set vs Xie overlap
 python scripts/build_xie_overlap_table.py         # build supplementary table S5
 python scripts/reevaluate_xie_disjoint.py         # disjoint-subset R² = 0.778
@@ -162,6 +162,11 @@ For detailed step-by-step instructions, see [docs/REPRODUCE.md](docs/REPRODUCE.m
   R² = 0.778 on the 1,618-row strict-overlap-removed subset (PFAS + pH ± 0.05
   + OC ± 0.05 + log10 Kd ± 0.005). The two compilations share 12 primary
   studies; the 162-row overlap is documented in `data/paper/tableS5_xie_source_overlap.csv`.
+  Those are the values the paper reports. The committed artefacts
+  (`data/paper/kd_xie_disjoint_validation.json`, `kd_external_validation_xie2024*.csv`)
+  reproduce **+0.7778** and **+0.7724** with the current XGBoost 3.2 — a −0.005 drift
+  from the XGBoost 2.1 build the paper numbers were produced with (see
+  `REPRODUCTION_REPORT_2026-09-24.md` §5).
 
 ### Source 4 (archival, not used in the paper): Morales et al. (2026) field-contaminated soils
 - **File**: `data/source/Morales_2026_SI.xlsx` (4 sheets, 84 field-contaminated soils, CC BY 4.0)
@@ -201,7 +206,8 @@ For detailed step-by-step instructions, see [docs/REPRODUCE.md](docs/REPRODUCE.m
 │   ├── source/                     # paper SI: es4c13284_si_002.xlsx + third-party SI (see "Data sources")
 │   ├── raw/                        # EPA PFASMASTER (public, 12,039 rows)
 │   ├── processed/                  # 11K PFAS descriptors + fingerprints (GITIGNORED, regenerated)
-│   └── paper/                      # modeling matrices, intermediate results, 23 figures, 34 tables
+│   └── paper/                      # modeling matrices, intermediate results, 23 figures, 35 tables
+│                                    # (incl. xie2024_table5.csv — the extracted Xie 2024 SI Table 5)
 ├── scripts/                        # 35 scripts (see Scripts section)
 │   ├── paper_00 → paper_10          # core + advanced pipeline + Xie 2024 benchmark
 │   ├── paper_11_*.py                # Fu 2025 external validation (name map → descriptors → audit)
@@ -385,5 +391,5 @@ For the underlying data, please also cite:
 This code is released under the MIT License (see [LICENSE](LICENSE)). The input data are subject to their original licenses:
 - Fabregat-Palau 2025 SI: CC-BY 4.0 (redistributable; bundled at `data/source/es4c13284_si_002.xlsx`)
 - Morales 2026 SI: CC-BY 4.0 (redistributable; bundled at `data/source/Morales_2026_SI.xlsx`)
-- Xie 2024 SI: © Elsevier B.V., **all rights reserved**; **NOT** redistributable. Users must download the SI themselves from the publisher's website (DOI above) and place it at `data/source/Elucidating per- and polyfluoroalkyl2024-SI.docx` before running `paper_10_external_validation.py`. The auto-extraction path is `/tmp/xie2024_table5.csv`.
+- Xie 2024 SI: © Elsevier B.V., **all rights reserved**; the SI document is **NOT** redistributable and is not bundled here. Users who want to re-extract it must download it from the publisher's website (DOI above) and place it at `data/source/Elucidating per- and polyfluoroalkyl2024-SI.docx`, then run `paper_10_external_validation.py`. The extracted Table 5 is committed at `data/paper/xie2024_table5.csv`, alongside the per-row prediction files derived from it (`kd_external_validation_xie2024*.csv`), which already carry the same measurements and soil properties.
 - EPA PFASMASTER: Public domain (US Government work)

@@ -18,7 +18,6 @@ for the historical motivation (consistency across 21 scripts).
 Tested: 2026-07-25 (Windows 11, Python 3.11.9, XGBoost 3.2.0).
 """
 import os
-import tempfile
 
 # ---------------------------------------------------------------------------
 # Path constants
@@ -34,11 +33,19 @@ DOCS = os.path.join(PROJECT_ROOT, "docs")
 SCRIPTS = os.path.join(PROJECT_ROOT, "scripts")
 PAPER_DIR = os.path.join(PROJECT_ROOT, "paper")  # working notes (gitignored)
 
-# Xie 2024 SI Table 5 cache. Written by paper_10_external_validation.py, read by
-# check_xie_train_overlap.py and tests/test_xie_train_overlap.py. It lives in the
-# system temp dir so that it resolves identically on Linux and Windows — a hard-coded
-# "/tmp/..." resolves to <current-drive>:\tmp on Windows and silently finds nothing.
-XIE_TABLE5_CACHE = os.path.join(tempfile.gettempdir(), "xie2024_table5.csv")
+# Xie 2024 SI Table 5, extracted from the SI .docx by paper_10_external_validation.py
+# and read by check_xie_train_overlap.py, reevaluate_xie_disjoint.py and the test suite.
+# It is committed under data/paper/ so that a fresh clone can run the cross-study
+# benchmark and its tests without the SI file itself, which is not redistributable.
+# (It previously lived in the system temp dir, where a fresh clone or a temp-file
+# cleanup could silently remove it — and a hard-coded "/tmp/..." resolves to
+# <current-drive>:\tmp on Windows.)
+XIE_TABLE5_CACHE = os.path.join(DATA_PAPER, "xie2024_table5.csv")
+
+# The columns the pipeline actually reads out of the Xie Table 5 extract. The SI
+# table also carries MW, LogP, LogS, ATSm8 and SpDiam, but no script reads them,
+# so the committed extract keeps only these.
+XIE_TABLE5_COLUMNS = ("PFAS", "LogKd", "pH", "OC", "CEC", "Sand", "Silt", "Clay")
 
 # Backwards-compatible aliases (some scripts use old names)
 SI_DIR = DATA_PAPER  # legacy name for data/paper/

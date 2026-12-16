@@ -71,11 +71,10 @@ def test_per_source_overlap_is_dominated_by_known_citations() -> None:
 @pytest.mark.skipif(
     not XIE.exists(),
     reason=(
-        "Xie 2024 SI Table 5 cache is not present. It is produced by "
-        "scripts/paper_10_external_validation.py from the Xie SI .docx, which is "
-        "not redistributed with this repository (see README 'Data sources'). "
-        "The equivalent assertions over the tracked report artifacts live in "
-        "test_xie_si_table_s5.py and run unconditionally."
+        "Xie 2024 SI Table 5 is not present. It is committed at "
+        "data/paper/xie2024_table5.csv; if it is missing, regenerate it with "
+        "scripts/paper_10_external_validation.py (which needs the Xie SI .docx "
+        "from the DOI — see README 'Data sources')."
     ),
 )
 def test_xie_top_pfas_are_present_in_train() -> None:

@@ -161,10 +161,18 @@ def load_xie2024(smi_map):
                     if len(tbl.rows) > 0:
                         first = [c.text.strip() for c in tbl.rows[0].cells]
                         if 'PFAS' in first and 'LogKd' in first:
+                            # Keep only the columns the pipeline actually reads
+                            # (PFAS, LogKd, pH, OC, CEC, Sand, Silt, Clay). The
+                            # remaining SI columns -- MW, LogP, LogS, ATSm8, SpDiam --
+                            # are never read by any script, and the committed extract
+                            # stays limited to the data we actually use.
+                            keep = [i for i, name in enumerate(first)
+                                    if name in _cfg.XIE_TABLE5_COLUMNS]
                             with open(cache_path, 'w', newline='') as f:
                                 w = csv.writer(f)
                                 for row in tbl.rows:
-                                    w.writerow([c.text.strip() for c in row.cells])
+                                    cells = [c.text.strip() for c in row.cells]
+                                    w.writerow([cells[i] for i in keep if i < len(cells)])
                             csv_path = cache_path
                             print(f"  Auto-extracted {len(tbl.rows)} rows from Xie SI to {cache_path}")
                             break
@@ -177,7 +185,7 @@ def load_xie2024(smi_map):
         print("    1) Download from https://doi.org/10.1016/j.scitotenv.2024.176575")
         print("       and save to data/source/Elucidating per- and polyfluoroalkyl2024-SI.docx")
         print(f"    2) Or pre-extract Table S5 to {cache_path} with columns:")
-        print("       PFAS, LogKd, pH, OC, CEC, Sand, Silt, Clay, MW, LogP, LogS, ATSm8, SpDiam")
+        print("       PFAS, LogKd, pH, OC, CEC, Sand, Silt, Clay")
         print("    Then re-run this script. Skipping Xie external validation for now.\n")
         return pd.DataFrame()
 
