@@ -355,11 +355,14 @@ pytest tests/                     ──►  53 tests across 12 modules covering
                                        augmentation, the Xie overlap audit and disjoint
                                        validation, the Fu 2025 name mapping and descriptors,
                                        the head-group analysis, and the multi-model
-                                       comparison (all pass on a fresh clone)
+                                       comparison
 
-                                       52 pass unconditionally; 1 is skipped unless the
-                                       Xie 2024 SI has been downloaded and its Table 5
-                                       cache regenerated (the SI is not redistributed).
+                                       On a fresh clone, 45 pass unconditionally and 8 are
+                                       skipped: the ones that need the raw Fu 2025 SI
+                                       workbook, which is not redistributed (see "Data
+                                       sources"). Everything else runs, including the
+                                       Xie cross-study benchmark -- its Table 5 extract
+                                       is committed under data/paper/.
 ```
 
 ---
