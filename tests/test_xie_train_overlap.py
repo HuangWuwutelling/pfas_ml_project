@@ -11,13 +11,17 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from _shared_config import XIE_TABLE5_CACHE  # noqa: E402
+
 REPORT = ROOT / "data" / "paper" / "kd_xie_train_overlap_report.json"
-XIE = Path("/tmp/xie2024_table5.csv")
+XIE = Path(XIE_TABLE5_CACHE)
 TRAIN = ROOT / "data" / "paper" / "Final_data.csv"
 
 
@@ -64,6 +68,16 @@ def test_per_source_overlap_is_dominated_by_known_citations() -> None:
     assert fabregat["strict_in_xie"] >= 40, fabregat  # 43 observed
 
 
+@pytest.mark.skipif(
+    not XIE.exists(),
+    reason=(
+        "Xie 2024 SI Table 5 cache is not present. It is produced by "
+        "scripts/paper_10_external_validation.py from the Xie SI .docx, which is "
+        "not redistributed with this repository (see README 'Data sources'). "
+        "The equivalent assertions over the tracked report artifacts live in "
+        "test_xie_si_table_s5.py and run unconditionally."
+    ),
+)
 def test_xie_top_pfas_are_present_in_train() -> None:
     """The big Xie compounds (PFOS, PFOA, PFHxS, PFDA) must be in train."""
     pfas_counts: dict[str, int] = {}

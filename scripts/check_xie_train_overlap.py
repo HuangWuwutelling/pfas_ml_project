@@ -19,13 +19,17 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _shared_config import XIE_TABLE5_CACHE  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 TRAIN = ROOT / "data" / "paper" / "Final_data.csv"
-XIE = Path("/tmp/xie2024_table5.csv")
+XIE = Path(XIE_TABLE5_CACHE)
 OUT = ROOT / "data" / "paper" / "kd_xie_train_overlap_report.json"
 
 

@@ -143,8 +143,9 @@ def load_xie2024(smi_map):
     rows = []
     csv_path = None
 
-    # Use system temp dir for cross-platform cache (13.6 — avoid hard-coded /tmp)
-    cache_path = os.path.join(tempfile.gettempdir(), 'xie2024_table5.csv')
+    # Use system temp dir for cross-platform cache (13.6 — avoid hard-coded /tmp).
+    # Shared with check_xie_train_overlap.py and the test suite via _shared_config.
+    cache_path = _cfg.XIE_TABLE5_CACHE
 
     # Try pre-extracted CSV first
     if os.path.exists(cache_path):

@@ -338,7 +338,7 @@ verified:
 
 | # | File(s) | Issue | Fix |
 |---|---|---|---|
-| 1 | `scripts/verify_cv.py`, `scripts/verify_cv_final.py`, `scripts/verify_check_loo_stats.py`, `scripts/paper_04_fix_chemical_space.py`, `scripts/paper_04b_validate_clusters.py` | `SI_DIR` and `DESC_11K_FILE` hard-coded as `/home/zaoquan/pfas_ml_project/...` | Changed to `os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ...)` — works from any working directory |
+| 1 | `scripts/verify_cv.py`, `scripts/verify_cv_final.py`, `scripts/verify_check_loo_stats.py`, `scripts/paper_04_fix_chemical_space.py`, `scripts/paper_04b_validate_clusters.py` | `SI_DIR` and `DESC_11K_FILE` hard-coded as an absolute path under the original author's home directory | Changed to `os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ...)` — works from any working directory |
 | 2 | `scripts/gen_si_figs_s1s2.py`, `scripts/gen_graphical_abstract.py` | Used `os.path.expanduser("~/pfas_ml_project/...")` | Replaced with `os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))` |
 | 3 | `scripts/gen_si_figs_s1s2.py:99` | Referenced legacy directory `data_SI/PFAS_Properties.csv` (no longer exists) | Updated to `data/paper/PFAS_Properties.csv` (current location) |
 | 4 | `scripts/paper_07_generate_figures.py` | `FIG_DIR` pointed at non-existent `paper/figures/`; `fig6_clusters()` looked for `cluster_t-sne.png` which doesn't exist | `FIG_DIR` now points at `data/paper/`; `fig6_clusters()` reads the real `kd_cluster_tsne.png` |
@@ -348,7 +348,7 @@ verified:
 
 ```bash
 # Confirm no remaining hard-coded absolute paths in active scripts
-grep -rn -E "(/home/zaoquan|~/pfas_ml_project)" scripts/ | grep -v _archive
+grep -rn -E "(/home/<user>|~/pfas_ml_project)" scripts/ | grep -v _archive
 # (expected: no matches)
 
 # Confirm verify_cv runs and reproduces the paper numbers
@@ -514,7 +514,7 @@ The Xie 2024 R² of 0.783 (full set) and 0.778 (disjoint subset) confirm the pap
 
 **Data sources downloaded to `data/source/`:**
 - `Elucidating per- and polyfluoroalkyl2024.pdf` — Xie 2024 paper (Elsevier, NOT redistributable; users download themselves)
-- `Elucidating per- and polyfluoroalkyl2024-SI.docx` — Xie 2024 SI (Elsevier, NOT redistributable; Table 5 extracted to `/tmp/xie2024_table5.csv` during script run)
+- `Elucidating per- and polyfluoroalkyl2024-SI.docx` — Xie 2024 SI (Elsevier, NOT redistributable; Table 5 extracted to a cache file in the system temp dir — `tempfile.gettempdir()` — during script run; the cache path is shared by the producer and consumer via `_shared_config.XIE_TABLE5_CACHE`)
 
 **Note on Morales et al. (2026).** The field-contaminated-soil data of Morales et al. (Environ. Res. 306, 125071) was considered as a field-domain reference but is **not** included in the formal cross-study benchmark. The decision was made because (i) Morales did not report CEC, which is one of the four features in the simplified model, and (ii) the field-soil measurement protocol differs structurally from the laboratory batch-equilibrium data used for training. The Morales SI (`data/source/Morales_2026_SI.xlsx`, CC BY 4.0) and the re-extracted long-format CSV (`data/source/morales_long_reextracted.csv`, produced by `scripts/extract_morales_2026.py`) are retained in the repository as a reproducible audit trail of the re-extraction work, but no script in the active paper pipeline imports them.
 
@@ -524,13 +524,26 @@ The Xie 2024 R² of 0.783 (full set) and 0.778 (disjoint subset) confirm the pap
 
 - **Fu et al. (2025)** [12] (Environ. Sci. Technol. 59, 17699–17710): 44 PFAS, 5,868 raw *K*<sub>d</sub> measurements, 405 soils, 35 literature reports. Their model: LightGBM with RDKit descriptors (10-fold CV R² = 0.89).
 
-**Note on inputs.** The Fu 2025 raw data lives in `D:\Workspace\pfas_ml_project\fu2025_data\` (project parent, outside the repo). It is exposed to the repo via a Windows directory symlink `data/source/fu2025` (created with `cmd /c "mklink /D"`). The symlink is intentionally not committed; on re-clone the user must run:
+**Note on inputs.** The Fu 2025 SI is **not redistributed** in this repository (it contains the authors' trained `.pkl` models as well as the raw workbook). Download it from the DOI and extract it to `data/source/fu2025/` so the directory layout is:
+
+```
+data/source/fu2025/
+├── Data/                            # All 5868 pieces of raw data.xlsx, training workbooks, prediction templates
+├── Model/                           # Fu et al.'s own trained PaDEL/RDKit models (not used by our scripts)
+├── fu_raw_with_smiles.csv           # our derived table: raw rows + canonical SMILES
+├── fu_name_to_our_name.json         # our derived name-mapping dictionary
+└── PFAS-Soil-Kd V1.0.py             # Fu et al.'s inference script
+```
+
+`data/source/fu2025/` is gitignored, so it must be recreated after every fresh clone. The archive we build from is `data/source/es4c11313_si_002.zip` (also gitignored; re-download from the DOI):
 
 ```bash
-# PowerShell: New-Item -ItemType Junction -Target "D:\Workspace\pfas_ml_project\fu2025_data\PFAS-Soil-Kd V1.0" -Path "data\source\fu2025"
-# Or Git Bash: cmd //c "mklink /D data\\source\\fu2025 \"D:\\Workspace\\pfas_ml_project\\fu2025_data\\PFAS-Soil-Kd V1.0\""
-# (Note: Git-Bash path quoting of the inner backslashes is fragile; using a .bat helper is recommended.)
+# PowerShell
+Expand-Archive -Path data\source\es4c11313_si_002.zip -DestinationPath $env:TEMP\fu2025_extract
+Copy-Item -Recurse "$env:TEMP\fu2025_extract\PFAS-Soil-Kd V1.0" -Destination data\source\fu2025
 ```
+
+The four scripts below read `data/source/fu2025/` and write into `data/source/fu2025/` for the two mapping artefacts; both derived artefacts are gitignored along with the rest of that directory.
 
 Run with:
 

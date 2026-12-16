@@ -18,6 +18,7 @@ for the historical motivation (consistency across 21 scripts).
 Tested: 2026-07-25 (Windows 11, Python 3.11.9, XGBoost 3.2.0).
 """
 import os
+import tempfile
 
 # ---------------------------------------------------------------------------
 # Path constants
@@ -32,6 +33,12 @@ MANUSCRIPT = os.path.join(PROJECT_ROOT, "manuscript")
 DOCS = os.path.join(PROJECT_ROOT, "docs")
 SCRIPTS = os.path.join(PROJECT_ROOT, "scripts")
 PAPER_DIR = os.path.join(PROJECT_ROOT, "paper")  # working notes (gitignored)
+
+# Xie 2024 SI Table 5 cache. Written by paper_10_external_validation.py, read by
+# check_xie_train_overlap.py and tests/test_xie_train_overlap.py. It lives in the
+# system temp dir so that it resolves identically on Linux and Windows — a hard-coded
+# "/tmp/..." resolves to <current-drive>:\tmp on Windows and silently finds nothing.
+XIE_TABLE5_CACHE = os.path.join(tempfile.gettempdir(), "xie2024_table5.csv")
 
 # Backwards-compatible aliases (some scripts use old names)
 SI_DIR = DATA_PAPER  # legacy name for data/paper/
