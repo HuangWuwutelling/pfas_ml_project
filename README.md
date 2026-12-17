@@ -26,7 +26,7 @@ Reproducible code for:
 
 Reproducibility status: All committed code produces **byte-identical** predictions across runs, machines, and operating systems (given the same Python + library versions). Single-threaded execution is enforced via `REPRO_NTHREAD = 1` in `scripts/_shared_config.py` and `OMP_NUM_THREADS=1` for OpenMP-backed libraries (XGBoost, sklearn). See [docs/REPRODUCE.md §18](docs/REPRODUCE.md) for the verification protocol.
 
-Reproduction status: All committed code reproduces paper headline numbers within ±0.015 of the published values. See [docs/REPRODUCE.md §12–16](docs/REPRODUCE.md) for the full audit trail, including 3 known bugs, 5 path-portability fixes, 1 train/test leakage fix (sklearn.Pipeline in `paper_03`), LOO pooled R² canonicalization, and the 2026-07-27 Xie ↔ training-set overlap audit (162 strict-overlap rows identified and removed; R² moved from 0.783 to 0.778 — within 0.01).
+Reproduction status: All committed code reproduces paper headline numbers within ±0.015 of the published values. See [docs/REPRODUCE.md §12–16](docs/REPRODUCE.md) for the full audit trail, including 3 known bugs, 5 path-portability fixes, 1 train/test leakage fix (sklearn.Pipeline in `paper_03`), LOO pooled R² canonicalization, and the 2026-07-27 Xie ↔ training-set overlap audit (162 strict-overlap rows identified and removed; R² moved from 0.7778 to 0.7724 — within 0.01).
 
 ---
 
@@ -34,12 +34,12 @@ Reproduction status: All committed code reproduces paper headline numbers within
 
 | Model | Test R² | RPD | LOO pooled R² |
 |---|---|---|---|
-| RDKit descriptors only (137 features) | 0.647 | 1.68 | 0.565 |
-| Soil properties only (9 features) | 0.251 | 1.16 | — |
-| **Combined (RDKit + soil, 146 features)** | **0.870** | **2.78** | **0.730** |
-| Simplified (MolWt + Corg + pH + CEC, 4 features) | 0.841 | 2.51 | 0.597 (nested Top 2) / 0.687 (nested Top 5) |
-| **Cross-study benchmark — Xie 2024** (full 1,780 rows × 22 PFAS) | **+0.783** | — | — |
-| **Cross-study benchmark — Xie 2024** (1,618-row strict-overlap-removed subset) | **+0.778** | — | — |
+| RDKit descriptors only (137 features) | 0.646 | 1.68 | 0.562 |
+| Soil properties only (9 features) | 0.250 | 1.15 | — |
+| **Combined (RDKit + soil, 146 features)** | **0.870** | **2.78** | **0.729** |
+| Simplified (MolWt + Corg + pH + CEC, 4 features) | 0.841 | 2.51 | 0.605 (nested Top 2) / 0.665 (nested Top 5) |
+| **Cross-study benchmark — Xie 2024** (full 1,780 rows × 22 PFAS) | **+0.7778** | — | — |
+| **Cross-study benchmark — Xie 2024** (1,618-row strict-overlap-removed subset) | **+0.7724** | — | — |
 | **Independent external validation — Fu 2025** (5,814 rows × 44 PFAS) | **+0.648** | — | — |
 | **Independent external validation — Fu 2025** (5,235-row strict-overlap-removed subset) | **+0.603** | — | — |
 
@@ -70,7 +70,7 @@ python scripts/paper_02_merge_features.py         # merge with soil properties
 python scripts/paper_03_model_kd.py               # train 3 XGBoost models
 python scripts/paper_05_core_descriptors.py       # simplified 4-feature model
 
-# 3. Validation (~5 minutes) — reproduces LOO R²=0.730
+# 3. Validation (~5 minutes) — reproduces LOO R²=0.729
 python scripts/paper_06_loo_validation.py
 python scripts/paper_06b_loo_combined_fix.py
 
@@ -93,7 +93,7 @@ python scripts/gen_graphical_abstract.py          # graphical abstract
 #    the Xie SI itself is only needed if you want to re-extract it (see "License").
 python scripts/check_xie_train_overlap.py         # audit training-set vs Xie overlap
 python scripts/build_xie_overlap_table.py         # build supplementary table S5
-python scripts/reevaluate_xie_disjoint.py         # disjoint-subset R² = 0.778
+python scripts/reevaluate_xie_disjoint.py         # disjoint-subset R² = 0.7724
 python scripts/augment_simplified_models.py       # 3-feature ablation row
 python scripts/paper_10_external_validation.py    # full cross-study benchmark (1×3 fig)
 
@@ -158,15 +158,14 @@ For detailed step-by-step instructions, see [docs/REPRODUCE.md](docs/REPRODUCE.m
 - **License**: Elsevier (All rights reserved — paper SI is downloaded by the user
   from the DOI and is NOT redistributed in this repo; see `docs/REPRODUCE.md` §17)
 - **Used in script**: `scripts/paper_10_external_validation.py` (auto-extracts Table S5)
-- **Result**: pooled R² = 0.783 on 1,780 Kd measurements (22 overlapping PFAS);
-  R² = 0.778 on the 1,618-row strict-overlap-removed subset (PFAS + pH ± 0.05
+- **Result**: pooled R² = 0.7778 on 1,780 Kd measurements (22 overlapping PFAS);
+  R² = 0.7724 on the 1,618-row strict-overlap-removed subset (PFAS + pH ± 0.05
   + OC ± 0.05 + log10 Kd ± 0.005). The two compilations share 12 primary
   studies; the 162-row overlap is documented in `data/paper/tableS5_xie_source_overlap.csv`.
-  Those are the values the paper reports. The committed artefacts
+  These are the values the committed artefacts hold
   (`data/paper/kd_xie_disjoint_validation.json`, `kd_external_validation_xie2024*.csv`)
-  reproduce **+0.7778** and **+0.7724** with the current XGBoost 3.2 — a −0.005 drift
-  from the XGBoost 2.1 build the paper numbers were produced with (see
-  `REPRODUCTION_REPORT_2026-09-24.md` §5).
+  and the values the paper reports; they sit ≈0.005 below the numbers the
+  XGBoost 2.1 build produced (see `REPRODUCTION_REPORT_2026-09-24.md` §5).
 
 ### Source 4 (archival, not used in the paper): Morales et al. (2026) field-contaminated soils
 - **File**: `data/source/Morales_2026_SI.xlsx` (4 sheets, 84 field-contaminated soils, CC BY 4.0)

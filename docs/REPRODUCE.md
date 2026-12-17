@@ -108,8 +108,8 @@ python scripts/paper_03_model_kd.py
 - `data/paper/kd_shap_importance.csv` (top 15 features by mean |SHAP|)
 
 **Expected headline numbers** (paper §3.2, XGBoost 3.2.0 re-run 2026-07-25):
-- Model A (RDKit only): test R² ≈ 0.647, RPD ≈ 1.68
-- Model B (Soil only): test R² ≈ 0.251, RPD ≈ 1.16
+- Model A (RDKit only): test R² ≈ 0.646, RPD ≈ 1.68
+- Model B (Soil only): test R² ≈ 0.250, RPD ≈ 1.15
 - Model C (Combined): test R² ≈ **0.870**, RPD ≈ **2.78**
 
 ### Step 3.5: Simplified model (Section 3.5)
@@ -146,10 +146,10 @@ python scripts/paper_06b_loo_combined_fix.py
 - `data/paper/kd_leave_one_out_results_combined.csv` (Combined LOO, 47 rows)
 
 **Expected**:
-- RDKit-only LOO pooled R² ≈ **0.565**
-- Combined LOO pooled R² ≈ **0.730**
-- 27/47 PFAS (57%) with positive per-compound R²
-- 14/47 PFAS (30%) with per-compound R² > 0.5
+- RDKit-only LOO pooled R² ≈ **0.562**
+- Combined LOO pooled R² ≈ **0.729**
+- Combined: 26/47 PFAS (55%) with positive per-compound R²; 16/47 PFAS (35%) with per-compound R² > 0.5
+- (47 folds, but one PFAS has a single test point and therefore no defined R², so 46 are countable)
 
 ---
 
@@ -223,7 +223,7 @@ python scripts/verify_cv_final.py
 
 These should reproduce:
 - 5-fold CV R² for Model C: ≈ 0.548 ± 0.166
-- Pooled LOO R² for Model C: ≈ 0.730
+- Pooled LOO R² for Model C: ≈ 0.729
 - Test R² for Model C: ≈ 0.870
 
 ---
@@ -265,7 +265,7 @@ If you only want to spot-check one number, here is what to look at:
 |---|---|
 | R² = 0.870 (test, Model C) | `data/paper/kd_model_results.csv` (last row) |
 | RPD = 2.78 | `data/paper/kd_model_results.csv` (last row) |
-| LOO R² = 0.730 | `data/paper/kd_leave_one_out_results_combined.csv` (pooled) |
+| LOO R² = 0.729 | `data/paper/kd_leave_one_out_results_combined.csv` (pooled) |
 | Simplified R² = 0.841 | `data/paper/kd_simplified_results.csv` (MolWt+Corg+pH+CEC row) |
 | Top 5 SHAP features | `data/paper/kd_shap_importance.csv` |
 | 47 PFAS per-compound LOO | `data/paper/kd_leave_one_out_results_combined.csv` |
@@ -322,8 +322,8 @@ and got lost in an internal cleanup; we have re-created it from the
 PubChem-verified SMILES.
 
 **Impact on paper results:** Fixing these bugs brings the reproduced
-numbers (e.g., Model C R²=0.873, Combined LOO R²=0.730, simplified R²=0.841)
-within ±0.5% of the paper-claimed values (R²=0.870, 0.730, 0.841). The
+numbers (e.g., Model C R²=0.870, Combined LOO R²=0.729, simplified R²=0.841)
+within ±0.5% of the paper-claimed values (R²=0.870, 0.729, 0.841). The
 remaining ~0.5% difference is attributable to the XGBoost version
 difference (we use 3.2.0; the paper used 2.1.0).
 
@@ -424,6 +424,16 @@ LOO pooled R² appeared in three inconsistent places:
 **Updated headline in README.md and §10 of this document**: 0.7304 (Combined
 LOO pooled R²).
 
+**Update 2026-09-25.** The 0.7304 above was the value produced by the
+2026-07-23 run. The full re-run of 2026-09-24 (see
+`REPRODUCTION_REPORT_2026-09-24.md`) re-trained all 47 folds with
+`REPRO_NTHREAD=1` and produced **0.729**, which is what
+`data/paper/kd_leave_one_out_summary.csv` now holds and what the manuscript
+and README quote. The two also differ in the per-compound distribution:
+26/47 compounds with positive R² (was 27/47) and 16/47 with R² > 0.5
+(was 14/47). The numbers in the tables above are kept as the historical
+record of the 2026-07-23 investigation.
+
 ---
 
 ## 16. Train/test leakage fix in `paper_03` (verified 2026-07-23)
@@ -438,7 +448,7 @@ These have been fixed and verified end-to-end:
 | 2 | Line 147 comment claimed "stratified split by log Kd bins" but the actual `train_test_split` call did not pass `stratify=...`. | Comment replaced with an accurate description: "row-level random split (random_state=42); measures prediction on *known* PFAS held-out measurements, not unseen compounds — see LOO pooled R² ≈ 0.73 for the unseen-PFAS estimate." |
 | 3 | SHAP analysis was called on the raw `X_test` (before imputer/variance fit), so feature importances were inconsistent with the model's actual input space. | SHAP now receives `pipe_for_shap[:-1].transform(X_c_test)` (preprocessed) and uses `feat_c_filtered` (variance-filtered feature names). |
 
-**Verified headline numbers after fix (run on 2026-07-23; the "Paper" column shows the 2025-07 submission values for drift reference only — current headline values are 0.870 / 0.730 / 0.251, updated in README.md and the current manuscript drafts):**
+**Verified headline numbers after fix (run on 2026-07-23; the "Paper" column shows the 2025-07 submission values for drift reference only — current headline values are 0.870 / 0.729 / 0.250, updated in README.md and the current manuscript drafts):**
 
 | Model | Old (pre-fix) | New (Pipeline) | Paper (2025-07) | Δ vs paper |
 |---|---:|---:|---:|---:|
@@ -505,12 +515,12 @@ Headline results:
 | Dataset | Model | n | R² | RMSE |
 |---|---|---:|---:|---:|
 | Paper training (in-sample) | Simplified 4-feat | 1,227 | 0.84 | — |
-| Xie 2024 — full set | Simplified 4-feat | 1,780 | **+0.783** | 0.384 |
-| Xie 2024 — disjoint subset | Simplified 4-feat | 1,618 | **+0.778** | 0.397 |
-| Xie 2024 — full set | Full 146-feat | 1,780 | +0.566 | 0.544 |
-| Xie 2024 — full set | Xie-aligned 6-feat | 1,780 | +0.109 | 0.779 |
+| Xie 2024 — full set | Simplified 4-feat | 1,780 | **+0.7778** | 0.389 |
+| Xie 2024 — disjoint subset | Simplified 4-feat | 1,618 | **+0.7724** | 0.402 |
+| Xie 2024 — full set | Full 234-feat | 1,780 | +0.4991 | 0.584 |
+| Xie 2024 — full set | Xie-aligned 6-feat | 1,780 | +0.0858 | 0.790 |
 
-The Xie 2024 R² of 0.783 (full set) and 0.778 (disjoint subset) confirm the paper model generalises to an independent literature compilation to within 0.01 — the 162-row strict-overlap with the training set (PFAS + pH ± 0.05 + OC ± 0.05 + log<sub>10</sub> K<sub>d</sub> ± 0.005) does not drive the result.
+The Xie 2024 R² of 0.7778 (full set) and 0.7724 (disjoint subset) confirm the paper model generalises to an independent literature compilation to within 0.01 — the 162-row strict-overlap with the training set (PFAS + pH ± 0.05 + OC ± 0.05 + log<sub>10</sub> K<sub>d</sub> ± 0.005) does not drive the result.
 
 **Data sources downloaded to `data/source/`:**
 - `Elucidating per- and polyfluoroalkyl2024.pdf` — Xie 2024 paper (Elsevier, NOT redistributable; users download themselves)
