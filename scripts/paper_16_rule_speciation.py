@@ -45,6 +45,9 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _shared_config import DATA_PAPER, FEATURE_MATRIX, FINAL_DATA, NON_FEATURE  # noqa: E402
+from _speciation_rules import (  # noqa: E402
+    CLASS_PKA, GROUP_SMARTS, count_groups, speciation, speciation_class,
+)
 from paper_15_s0_diagnostic import (  # noqa: E402
     MAIN_SUBFAMILIES, PKA_ARM_FEATURES, loo_compound, per_compound_table,
     pooled_r2, bootstrap_delta,
@@ -67,30 +70,6 @@ RDLogger.DisableLog("rdApp.*")
 #   sulfonamide N-H (FOSA)                        :  6.2 .. 9.0
 #   protonatable amine (AmPr / TAmPr-FHxSA)      :  9.2
 # ---------------------------------------------------------------------------
-GROUP_SMARTS = {
-    "carboxyl": ("[CX3](=O)[OX2H1]", "[CX3](=O)[OX1-]"),      # acid or carboxylate
-    "sulfonic": ("[SX4](=O)(=O)[OX2H1]", "[SX4](=O)(=O)[OX1-]"),
-    "phosphonic": ("[PX4](=O)([OX2H1])", "[PX4](=O)([OX1-])", "[PX3](=O)[OX2H1]"),
-    "sulfonamide_NH": ("[SX4](=O)(=O)[NX3;H1,H2]",),
-    # the source SMILES encode some sulfonamides in their already deprotonated
-    # zwitterionic form ([N-]), e.g. TAmPr-FHxSA. The deprotonated N has only
-    # two connections (a lone pair takes the third valence), so the pattern
-    # must not require NX3.
-    "sulfonamide_deprot": ("[SX4](=O)(=O)[N;H0]",),
-    "quat_N": ("[NX4+]",),
-    "amine": ("[NX3;H0,H1;!$(N-[!#6;!#1]);!$(N-C(=O));!$(N-S(=O)=O)]",),
-    "alcohol": ("[OX2H][CX4]",),
-}
-
-# class pKa used for each group (None = permanent / not ionisable in this way)
-CLASS_PKA = {
-    "carboxyl": -0.2,       # perfluoroalkyl carboxylic acid: fully ionised at soil pH
-    "sulfonic": 0.1,        # fully ionised at soil pH
-    "phosphonic": (2.4, 4.5),
-    "sulfonamide_NH": 6.2,  # ambiguous class (6.2-9.0 in the compilation)
-    "amine": 9.2,
-}
-
 RULE_FEATURES = [
     "rule_n_acidic", "rule_n_basic", "rule_n_quat", "rule_n_sulfonamide",
     "rule_f_anion", "rule_f_cation", "rule_f_zwitter", "rule_f_neutral",
@@ -99,78 +78,6 @@ RULE_FEATURES = [
 
 
 # ---------------------------------------------------------------------------
-def count_groups(mol):
-    """Count functional groups of each class in a molecule."""
-    counts = {}
-    for name, patterns in GROUP_SMARTS.items():
-        n = 0
-        for pat in patterns:
-            p = Chem.MolFromSmarts(pat)
-            if p is not None:
-                n += len(mol.GetSubstructMatches(p))
-        counts[name] = n
-    return counts
-
-
-def speciation(counts, mw, ph):
-    """Henderson-Hasselbalch species fractions at soil pH (per molecule)."""
-    def frac_deprot(pka, ph):
-        return 1.0 / (1.0 + 10.0 ** (pka - ph))
-
-    def frac_prot(pka, ph):
-        return 1.0 / (1.0 + 10.0 ** (ph - pka))
-
-    n_acid_charge = 0.0
-    n_phosphonic = counts.get("phosphonic", 0)
-    if n_phosphonic:
-        pka1, pka2 = CLASS_PKA["phosphonic"]
-        # first dissociation essentially complete; second is pH-dependent
-        n_acid_charge += n_phosphonic * frac_deprot(pka1, ph)
-        n_acid_charge += n_phosphonic * max(0.0, frac_deprot(pka2, ph) - frac_deprot(pka1, ph))
-    if counts.get("carboxyl"):
-        n_acid_charge += counts["carboxyl"] * frac_deprot(CLASS_PKA["carboxyl"], ph)
-    if counts.get("sulfonic"):
-        n_acid_charge += counts["sulfonic"] * frac_deprot(CLASS_PKA["sulfonic"], ph)
-
-    n_sulfonamide = counts.get("sulfonamide_NH", 0)
-    n_sulf_deprot = n_sulfonamide * frac_deprot(CLASS_PKA["sulfonamide_NH"], ph)
-    n_acid_charge += n_sulf_deprot
-    # sulfonamides already written in their deprotonated form contribute -1
-    n_acid_charge += counts.get("sulfonamide_deprot", 0)
-
-    n_quat = counts.get("quat_N", 0)
-    n_amine = counts.get("amine", 0)
-    n_base = n_quat + n_amine * frac_prot(CLASS_PKA["amine"], ph)
-
-    net = n_base - n_acid_charge
-    # zwitterionic whenever an acidic and a basic group are both appreciably
-    # populated - not only when a permanent quaternary cation is present
-    # (AmPr- / TAmPr-FHxSA are acid+base zwitterions without a quaternary N).
-    if n_acid_charge > 0.05 and n_base > 0.05:
-        zwitter = min(n_acid_charge, n_base)
-        f_cation = max(0.0, n_base - zwitter)
-        f_anion = max(0.0, n_acid_charge - zwitter)
-        f_neutral = max(0.0, 1.0 - zwitter - f_cation - f_anion)
-    else:
-        zwitter = 0.0
-        f_anion = max(0.0, -net)
-        f_cation = max(0.0, net)
-        f_neutral = max(0.0, 1.0 - f_anion - f_cation)
-    f_zwitter = zwitter
-    total = f_anion + f_cation + f_zwitter + f_neutral
-    if total > 0:
-        f_anion, f_cation, f_zwitter, f_neutral = (
-            f_anion / total, f_cation / total, f_zwitter / total, f_neutral / total)
-    return {
-        "f_anion": f_anion, "f_cation": f_cation, "f_zwitter": f_zwitter,
-        "f_neutral": f_neutral, "net_charge": net,
-        "n_acidic": counts.get("carboxyl", 0) + counts.get("sulfonic", 0)
-                    + n_phosphonic + n_sulfonamide,
-        "n_basic": n_amine,
-        "n_quat": n_quat, "n_sulfonamide": n_sulfonamide,
-    }
-
-
 def build_rule_features(smiles, mw, ph_array):
     """Per-molecule group counts and per-row speciation features."""
     mol = Chem.MolFromSmiles(smiles)

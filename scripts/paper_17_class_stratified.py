@@ -37,6 +37,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _shared_config import DATA_PAPER, FINAL_DATA  # noqa: E402
+from _speciation_rules import SENSITIVE_PKA_WINDOW, speciation_class  # noqa: E402
 from paper_15_s0_diagnostic import pooled_r2  # noqa: E402
 
 ARMS = {
@@ -49,20 +50,6 @@ ARMS = {
 # pH window of the experimental soils: below it the compound is fully
 # protonated, above it fully deprotonated -> ionisation state unambiguous.
 SOIL_PH_MIN, SOIL_PH_MAX = 4.0, 8.0
-# a compound is speciation-sensitive if any of its ionisation steps falls
-# inside the soil pH window
-SENSITIVE_PKA_MIN, SENSITIVE_PKA_MAX = 3.0, 9.0
-
-
-def speciation_class(pka1, pka2):
-    """'UNAMBIGUOUS' or 'PH-SENSITIVE' from the source compilation's pKa."""
-    steps = [p for p in (pka1, pka2) if p is not None and np.isfinite(p)]
-    steps = [p for p in steps if p > 0]
-    if not steps:
-        return "UNAMBIGUOUS"
-    if any(SENSITIVE_PKA_MIN <= p <= SENSITIVE_PKA_MAX for p in steps):
-        return "PH-SENSITIVE"
-    return "UNAMBIGUOUS"
 
 
 def main():
@@ -76,7 +63,7 @@ def main():
                             "pKa1 ([-])": "pka1", "pKa2 ([-])": "pka2"}))
     pka["pka1"] = pd.to_numeric(pka["pka1"], errors="coerce")
     pka["pka2"] = pd.to_numeric(pka["pka2"], errors="coerce")
-    pka["speciation_class"] = [speciation_class(a, b)
+    pka["speciation_class"] = [speciation_class([a, b])
                                for a, b in zip(pka["pka1"], pka["pka2"])]
 
     # ---- load the four arms' LOO predictions -------------------------------
@@ -146,7 +133,7 @@ def main():
         "stage": "S0.6",
         "spec": "docs/superpowers/specs/2026-12-18-pfas-kd-paper-redesign-design.md",
         "soil_ph_window": [SOIL_PH_MIN, SOIL_PH_MAX],
-        "sensitive_pka_window": [SENSITIVE_PKA_MIN, SENSITIVE_PKA_MAX],
+        "sensitive_pka_window": list(SENSITIVE_PKA_WINDOW),
         "metrics": metrics,
         "verdicts": verdicts,
         "decision": ("CLASS-AWARE DELIVERABLE: structure-only speciation is sufficient for "
