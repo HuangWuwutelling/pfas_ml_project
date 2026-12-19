@@ -274,6 +274,21 @@ def main():
             add(f"deliverable.replacement_table.n_{slug}", int(n), "count",
                 "replacement_chemistry_table.csv", f"evidence_level={ev}")
 
+    # ---- provenance sensitivity (S2c) ----------------------------------------
+    prov_path = os.path.join(DATA_PAPER, "provenance_sensitivity.csv")
+    if os.path.exists(prov_path):
+        ps = pd.read_csv(prov_path)
+        for _, r in ps.iterrows():
+            add(f"provenance.scenario.{r['scenario']}.n_rows", int(r["n_rows"]),
+                "count", "provenance_sensitivity.csv", f"scenario={r['scenario']}")
+            add(f"provenance.scenario.{r['scenario']}.pooled_r2", round(r["pooled_r2"], 4),
+                "fraction", "provenance_sensitivity.csv", f"scenario={r['scenario']}")
+        base = ps.loc[ps["scenario"] == "all", "pooled_r2"].iloc[0]
+        for _, r in ps.iterrows():
+            add(f"provenance.scenario.{r['scenario']}.delta_r2",
+                round(r["pooled_r2"] - base, 4), "fraction",
+                "provenance_sensitivity.csv", f"scenario={r['scenario']}")
+
     df = pd.DataFrame(rows)
     df.to_csv(LEDGER_CSV, index=False)
 

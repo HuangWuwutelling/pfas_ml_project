@@ -1,0 +1,4 @@
+scenario,n_rows,n_compounds,pooled_r2,rmse,mean_abs_resid
+all,1227,47,0.7394,0.4688,0.3619
+exclude_koc_derived,1144,45,0.7336,0.4663,0.3606
+directly_reported_only,951,45,0.6975,0.5014,0.3794
