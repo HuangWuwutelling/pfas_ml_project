@@ -243,6 +243,37 @@ def main():
     add("koc.pfna_r_with_logkoc", koc["pfna_r_with_logkoc"], "Pearson r",
         "feature_matrix_kd.csv", "PFNA rows", f"n = {koc['pfna_n']}")
 
+    # ---- deliverables (S3) ---------------------------------------------------
+    prio_path = os.path.join(DATA_PAPER, "priority_list_summary.json")
+    if os.path.exists(prio_path):
+        pr = load("priority_list_summary.json")
+        add("deliverable.priority_list.n_compounds", pr["n_compounds"], "count",
+            "priority_list_summary.json", "n_compounds")
+        add("deliverable.priority_list.conformal_q_90", round(pr["conformal_q_90"], 4),
+            "log10 units", "priority_list_summary.json", "conformal_q_90",
+            "90% conformal half-width from the leave-one-compound-out residuals")
+        for cls, n in pr["n_by_speciation_class"].items():
+            add(f"deliverable.priority_list.n_{cls.lower()}", n, "count",
+                "priority_list_summary.json", f"n_by_speciation_class.{cls}")
+        for tier, n in pr["n_by_reliability_tier"].items():
+            add(f"deliverable.priority_list.n_tier_{tier}", n, "count",
+                "priority_list_summary.json", f"n_by_reliability_tier.{tier}")
+        add("deliverable.priority_list.n_classes_without_experimental_kd",
+            pr["n_compounds_in_classes_without_experimental_kd"], "count",
+            "priority_list_summary.json", "n_compounds_in_classes_without_experimental_kd",
+            "compounds whose functional class has no experimental Kd at all")
+
+    repl_path = os.path.join(DATA_PAPER, "replacement_chemistry_table.csv")
+    if os.path.exists(repl_path):
+        rp = pd.read_csv(repl_path)
+        for tier, n in rp["reliability_tier"].value_counts().items():
+            add(f"deliverable.replacement_table.n_tier_{tier}", int(n), "count",
+                "replacement_chemistry_table.csv", f"reliability_tier={tier}")
+        for ev, n in rp["evidence_level"].value_counts().items():
+            slug = ev.replace(" ", "_")
+            add(f"deliverable.replacement_table.n_{slug}", int(n), "count",
+                "replacement_chemistry_table.csv", f"evidence_level={ev}")
+
     df = pd.DataFrame(rows)
     df.to_csv(LEDGER_CSV, index=False)
 

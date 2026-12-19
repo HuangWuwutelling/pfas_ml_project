@@ -79,3 +79,17 @@ koc.mean_abs_log_difference,1.8817,log10 units,feature_matrix_kd.csv,log_Kd vs l
 koc.n_pairs,1227.0,count,feature_matrix_kd.csv,,
 koc.pfna_r_with_corg,0.831,Pearson r,feature_matrix_kd.csv,PFNA rows,n = 33
 koc.pfna_r_with_logkoc,0.1098,Pearson r,feature_matrix_kd.csv,PFNA rows,n = 33
+deliverable.priority_list.n_compounds,10971.0,count,priority_list_summary.json,n_compounds,
+deliverable.priority_list.conformal_q_90,0.7987,log10 units,priority_list_summary.json,conformal_q_90,90% conformal half-width from the leave-one-compound-out residuals
+deliverable.priority_list.n_unambiguous,9711.0,count,priority_list_summary.json,n_by_speciation_class.UNAMBIGUOUS,
+deliverable.priority_list.n_ph-sensitive,1260.0,count,priority_list_summary.json,n_by_speciation_class.PH-SENSITIVE,
+deliverable.priority_list.n_tier_C,5251.0,count,priority_list_summary.json,n_by_reliability_tier.C,
+deliverable.priority_list.n_tier_B,4719.0,count,priority_list_summary.json,n_by_reliability_tier.B,
+deliverable.priority_list.n_tier_A,1001.0,count,priority_list_summary.json,n_by_reliability_tier.A,
+deliverable.priority_list.n_classes_without_experimental_kd,6733.0,count,priority_list_summary.json,n_compounds_in_classes_without_experimental_kd,compounds whose functional class has no experimental Kd at all
+deliverable.replacement_table.n_tier_C,21.0,count,replacement_chemistry_table.csv,reliability_tier=C,
+deliverable.replacement_table.n_tier_B,13.0,count,replacement_chemistry_table.csv,reliability_tier=B,
+deliverable.replacement_table.n_tier_A,13.0,count,replacement_chemistry_table.csv,reliability_tier=A,
+deliverable.replacement_table.n_measured_in_this_compilation,31.0,count,replacement_chemistry_table.csv,evidence_level=measured in this compilation,
+deliverable.replacement_table.n_cross-compilation_benchmarked,10.0,count,replacement_chemistry_table.csv,evidence_level=cross-compilation benchmarked,
+deliverable.replacement_table.n_model_extrapolation,6.0,count,replacement_chemistry_table.csv,evidence_level=model extrapolation,

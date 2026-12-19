@@ -1,0 +1,63 @@
+{
+  "n_compounds": 10971,
+  "reference_soil": {
+    "Corg_%": 1.3,
+    "pH": 6.522349999999999,
+    "CEC": 13.3,
+    "Sand": 45.6,
+    "Silt": 25.200000000000003,
+    "Clay": 24.2,
+    "Fe_g_kg": 6.47802,
+    "Al_g_kg": 1.732,
+    "foc": 0.013000000000000001
+  },
+  "conformal_q_90": 0.7987161410840715,
+  "alpha": 0.1,
+  "similarity_threshold": 0.3,
+  "in_domain_similarity": 0.55,
+  "n_by_speciation_class": {
+    "UNAMBIGUOUS": 9711,
+    "PH-SENSITIVE": 1260
+  },
+  "n_by_reliability_tier": {
+    "C": 5251,
+    "B": 4719,
+    "A": 1001
+  },
+  "n_by_stratum": {
+    "UNAMBIGUOUS/novel": 4928,
+    "UNAMBIGUOUS/intermediate": 3792,
+    "UNAMBIGUOUS/in-domain": 991,
+    "PH-SENSITIVE/intermediate": 504,
+    "PH-SENSITIVE/novel": 392,
+    "PH-SENSITIVE/in-domain": 364
+  },
+  "n_by_functional_class": {
+    "other": 6295,
+    "carboxylic acid": 971,
+    "alcohol": 831,
+    "sulfonamide": 779,
+    "sulfonic acid": 573,
+    "amino sulfonamide": 438,
+    "quaternary ammonium": 290,
+    "phosphonic/phosphinic acid": 278,
+    "sulfonamido-carboxylic acid": 278,
+    "quaternary ammonium carboxylate": 238
+  },
+  "n_unparseable_smiles": 0,
+  "functional_classes_without_experimental_kd": [
+    "amino sulfonamide",
+    "other"
+  ],
+  "n_compounds_in_classes_without_experimental_kd": 6733,
+  "functional_classes_with_experimental_kd": [
+    "alcohol",
+    "carboxylic acid",
+    "phosphonic/phosphinic acid",
+    "quaternary ammonium",
+    "quaternary ammonium carboxylate",
+    "sulfonamide",
+    "sulfonamido-carboxylic acid",
+    "sulfonic acid"
+  ]
+}
