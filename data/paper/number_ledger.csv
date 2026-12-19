@@ -1,0 +1,81 @@
+key,value,unit,source_file,source_json_path,note
+variance.compound.share,0.7234,fraction,variance_components.json,model1_intercept_only.share.compound,
+variance.compound.variance,0.965,log10^2,variance_components.json,model1_intercept_only.variance.compound,
+variance.compound.sd_log_units,0.9823,log10 units,variance_components.json,model1_intercept_only.sd_log_units.compound,
+variance.compound.share_after_covariates,0.8082,fraction,variance_components.json,model2_after_covariates.share.compound,
+variance.soil.share,0.0496,fraction,variance_components.json,model1_intercept_only.share.soil,
+variance.soil.variance,0.0661,log10^2,variance_components.json,model1_intercept_only.variance.soil,
+variance.soil.sd_log_units,0.2571,log10 units,variance_components.json,model1_intercept_only.sd_log_units.soil,
+variance.soil.share_after_covariates,0.0233,fraction,variance_components.json,model2_after_covariates.share.soil,
+variance.study.share,0.1474,fraction,variance_components.json,model1_intercept_only.share.study,
+variance.study.variance,0.1966,log10^2,variance_components.json,model1_intercept_only.variance.study,
+variance.study.sd_log_units,0.4434,log10 units,variance_components.json,model1_intercept_only.sd_log_units.study,
+variance.study.share_after_covariates,0.0851,fraction,variance_components.json,model2_after_covariates.share.study,
+variance.residual.share,0.0796,fraction,variance_components.json,model1_intercept_only.share.residual,
+variance.residual.variance,0.1061,log10^2,variance_components.json,model1_intercept_only.variance.residual,
+variance.residual.sd_log_units,0.3258,log10 units,variance_components.json,model1_intercept_only.sd_log_units.residual,
+variance.residual.share_after_covariates,0.0833,fraction,variance_components.json,model2_after_covariates.share.residual,
+variance.total.sd_log_units,1.1549,log10 units,variance_components.json,model1_intercept_only,
+variance.study.ci95_low,0.1193,log10^2,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.study.ci95_high,0.4163,log10^2,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.study.sd_ci95_low,0.3454,log10 units,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.study.sd_ci95_high,0.6452,log10 units,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.mom_total_between_study,0.1996,log10^2,variance_components.json,mom_study_crosscheck,moment estimate from compound-residualised study means
+loo.random_split.r2,0.8703,fraction,s0_summary.json,reference,"paper_03 80/20 test split, Combined model"
+loo.compound.r2,0.7394,fraction,loo_study_summary.json,reference_loo_compound,
+loo.compound.rmse,0.4688,log10 units,loo_study_summary.json,reference_loo_compound,
+loo.study.r2,0.6516,fraction,loo_study_summary.json,metrics.full_234.pooled_r2,
+loo.study.rmse,0.542,log10 units,loo_study_summary.json,metrics.full_234.rmse,
+loo.study.simplified_r2,0.5794,fraction,loo_study_summary.json,metrics.simplified_4.pooled_r2,
+loo.study.realised_lab_effect_variance,0.0815,log10^2,loo_study_summary.json,realised_lab_effect.implied_lab_effect_variance,independent empirical estimate of the laboratory effect
+loo.study.per_study_bias_sd,0.3916,log10 units,loo_study_summary.json,realised_lab_effect.per_study_bias_sd,
+loo.study.per_study_bias_min,-1.0968,log10 units,loo_study_summary.json,realised_lab_effect.per_study_bias_min,
+loo.study.per_study_bias_max,1.0251,log10 units,loo_study_summary.json,realised_lab_effect.per_study_bias_max,
+loo.study.n_studies_bias_gt_0_3,21.0,count,loo_study_summary.json,realised_lab_effect.n_studies_abs_bias_gt_0_3,
+loo.study.n_studies,47.0,count,loo_study_summary.json,realised_lab_effect.n_studies,
+arms.base.pooled_r2,0.7394,fraction,s0_5_summary.json,metrics.B2D.pooled_r2,
+arms.base.novel_r2,0.6524,fraction,s0_5_summary.json,metrics.B2D::NOVEL.pooled_r2,
+arms.base.main_r2,0.7719,fraction,s0_5_summary.json,metrics.B2D::MAIN.pooled_r2,
+arms.base.novel_r2_delta,0.0,fraction,s0_5_summary.json,metrics.B2D::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.t1.pooled_r2,0.7303,fraction,s0_5_summary.json,metrics.B2D+T1.pooled_r2,
+arms.t1.novel_r2,0.6225,fraction,s0_5_summary.json,metrics.B2D+T1::NOVEL.pooled_r2,
+arms.t1.main_r2,0.7705,fraction,s0_5_summary.json,metrics.B2D+T1::MAIN.pooled_r2,
+arms.t1.novel_r2_delta,-0.0299,fraction,s0_5_summary.json,metrics.B2D+T1::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.pka.pooled_r2,0.7387,fraction,s0_5_summary.json,metrics.B2D+pKa.pooled_r2,
+arms.pka.novel_r2,0.6858,fraction,s0_5_summary.json,metrics.B2D+pKa::NOVEL.pooled_r2,
+arms.pka.main_r2,0.7584,fraction,s0_5_summary.json,metrics.B2D+pKa::MAIN.pooled_r2,
+arms.pka.novel_r2_delta,0.0334,fraction,s0_5_summary.json,metrics.B2D+pKa::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.rule.pooled_r2,0.729,fraction,s0_5_summary.json,metrics.B2D+rule.pooled_r2,
+arms.rule.novel_r2,0.6576,fraction,s0_5_summary.json,metrics.B2D+rule::NOVEL.pooled_r2,
+arms.rule.main_r2,0.7556,fraction,s0_5_summary.json,metrics.B2D+rule::MAIN.pooled_r2,
+arms.rule.novel_r2_delta,0.0052,fraction,s0_5_summary.json,metrics.B2D+rule::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.t1.n_compounds_improved,19.0,count,s0_summary.json,wilcoxon_rmse_t1_vs_base.n_compounds_improved,
+arms.t1.wilcoxon_p,0.0599,fraction,s0_summary.json,wilcoxon_rmse_t1_vs_base.p_value,
+speciation.audit_agreement,47.0,compounds,s0_5_summary.json,speciation_audit.n_agree,
+speciation.audit_total,47.0,compounds,s0_5_summary.json,speciation_audit.n_total,
+speciation.UNAMBIGUOUS.n_compounds,34.0,count,s0_6_summary.json,metrics.UNAMBIGUOUS.n_compounds,
+speciation.UNAMBIGUOUS.mean_delta_r2_rule,0.5539,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.mean_delta_r2_rule,
+speciation.UNAMBIGUOUS.mean_delta_r2_pka,0.4514,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.mean_delta_r2_pka,
+speciation.UNAMBIGUOUS.pooled_r2_rule,0.7427,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.pooled_r2_B2D+rule,
+speciation.UNAMBIGUOUS.pooled_r2_pka,0.7442,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.pooled_r2_B2D+pKa,
+speciation.PH-SENSITIVE.n_compounds,13.0,count,s0_6_summary.json,metrics.PH-SENSITIVE.n_compounds,
+speciation.PH-SENSITIVE.mean_delta_r2_rule,-0.2483,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.mean_delta_r2_rule,
+speciation.PH-SENSITIVE.mean_delta_r2_pka,-0.0062,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.mean_delta_r2_pka,
+speciation.PH-SENSITIVE.pooled_r2_rule,0.5833,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.pooled_r2_B2D+rule,
+speciation.PH-SENSITIVE.pooled_r2_pka,0.6648,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.pooled_r2_B2D+pKa,
+dataset.n_rows,1227.0,count,feature_matrix_kd_info.txt,,rows used for modelling
+dataset.n_compounds,47.0,count,feature_matrix_kd_info.txt,,
+dataset.n_soils,448.0,count,variance_components.json,n_soil_samples,composite key author|sample-tag
+dataset.n_studies,47.0,count,variance_components.json,n_studies,
+dataset.n_source_entries,1849.0,count,feature_matrix_kd_info.txt,,"rows exported from the SI 'Final data' sheet, including trailing empty rows"
+dataset.source_rows_compiled,1274.0,count,es4c13284_si_002.xlsx,,Kd entries compiled by Fabregat-Palau et al. (2025)
+dataset.source_outliers_removed,47.0,count,es4c13284_si_002.xlsx,,outliers removed by the source compilation (4% of the compiled entries)
+dataset.matrix_soil_rows,1119.0,count,Final_data.csv,,rows with matrix = soil
+dataset.matrix_sediment_rows,108.0,count,Final_data.csv,,rows with matrix = sediment
+provenance.n_directly_reported,951.0,count,Final_data.csv,provenance_class,Kd reported as measured in the primary study
+provenance.n_compiler_derived,193.0,count,Final_data.csv,provenance_class,"derived, calculated or extracted by the compilers"
+provenance.n_koc_derived,83.0,count,Final_data.csv,provenance_class,Kd derived from a reported or calculated Koc
+koc.mean_abs_log_difference,1.8817,log10 units,feature_matrix_kd.csv,log_Kd vs log_Koc,mean |log Kd - log Koc| over 1227 paired rows
+koc.n_pairs,1227.0,count,feature_matrix_kd.csv,,
+koc.pfna_r_with_corg,0.831,Pearson r,feature_matrix_kd.csv,PFNA rows,n = 33
+koc.pfna_r_with_logkoc,0.1098,Pearson r,feature_matrix_kd.csv,PFNA rows,n = 33
