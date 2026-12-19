@@ -1,0 +1,73 @@
+{
+  "stage": "S0.6",
+  "spec": "docs/superpowers/specs/2026-12-18-pfas-kd-paper-redesign-design.md",
+  "soil_ph_window": [
+    4.0,
+    8.0
+  ],
+  "sensitive_pka_window": [
+    3.0,
+    9.0
+  ],
+  "metrics": {
+    "UNAMBIGUOUS": {
+      "n_compounds": 34,
+      "subfamilies": [
+        "FTOH",
+        "FTS",
+        "PFAES",
+        "PFCA",
+        "PFECA",
+        "PFPA",
+        "PFSA",
+        "Zwitterionic",
+        "acid"
+      ],
+      "mean_delta_r2_rule": 0.5539435268782077,
+      "mean_delta_r2_pka": 0.45144652897991133,
+      "mean_delta_r2_t1": -0.015465528282703225,
+      "median_delta_r2_rule": 0.01011246038263347,
+      "n_rule_better": 20,
+      "n_pka_better": 11,
+      "pooled_r2_B2D": 0.7507769562926976,
+      "pooled_r2_B2D+T1": 0.7456143694457471,
+      "pooled_r2_B2D+pKa": 0.7442151314996599,
+      "pooled_r2_B2D+rule": 0.7426949293207485
+    },
+    "PH-SENSITIVE": {
+      "n_compounds": 13,
+      "subfamilies": [
+        "Cationic",
+        "FOSA",
+        "FOSAA",
+        "PFPA",
+        "Zwitterionic"
+      ],
+      "mean_delta_r2_rule": -0.2482572197756123,
+      "mean_delta_r2_pka": -0.006205251673618099,
+      "mean_delta_r2_t1": -0.2131921548503687,
+      "median_delta_r2_rule": -0.002076220896463088,
+      "n_rule_better": 5,
+      "n_pka_better": 8,
+      "pooled_r2_B2D": 0.6151576509793428,
+      "pooled_r2_B2D+T1": 0.5708696532277386,
+      "pooled_r2_B2D+pKa": 0.6648399305150923,
+      "pooled_r2_B2D+rule": 0.5833044617040342
+    }
+  },
+  "verdicts": {
+    "H1_rule_adequate_for_unambiguous": {
+      "pass": true,
+      "mean_delta_rule_UNAMBIGUOUS": 0.5539435268782077,
+      "mean_delta_pka_UNAMBIGUOUS": 0.45144652897991133,
+      "criterion": "rule arm within 0.05 mean R2 of the pKa arm for unambiguous compounds"
+    },
+    "H2_pka_needed_for_ph_sensitive": {
+      "pass": true,
+      "mean_delta_rule_PH_SENSITIVE": -0.2482572197756123,
+      "mean_delta_pka_PH_SENSITIVE": -0.006205251673618099,
+      "criterion": "pKa arm beats the rule arm by > 0.10 mean R2 for pH-sensitive compounds"
+    }
+  },
+  "decision": "CLASS-AWARE DELIVERABLE: structure-only speciation is sufficient for the unambiguous class (include them in the 11,000 list); the pH-sensitive class must carry a 'measured/QM pKa required' flag"
+}

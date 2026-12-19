@@ -1,0 +1,146 @@
+{
+  "stage": "S0",
+  "spec": "docs/superpowers/specs/2026-12-18-pfas-kd-paper-redesign-design.md",
+  "n_rows": 1227,
+  "n_compounds": 47,
+  "n_features": {
+    "B2D": 234,
+    "B2D+T1": 266,
+    "B2D+pKa": 243
+  },
+  "t1_features_excluded_unstable": [
+    "t1_CAI",
+    "t1_qmom2",
+    "t1_qmom3"
+  ],
+  "metrics": {
+    "B2D": {
+      "pooled_r2": 0.7394374894679296,
+      "rmse": 0.468756806444004,
+      "mae": 0.36191939497683273
+    },
+    "B2D::MAIN": {
+      "pooled_r2": 0.7718588351137846,
+      "rmse": 0.4243489677144945,
+      "n_rows": 955,
+      "n_compounds": 23
+    },
+    "B2D::NOVEL": {
+      "pooled_r2": 0.6524242034114517,
+      "rmse": 0.5991523346436216,
+      "n_rows": 272,
+      "n_compounds": 24
+    },
+    "B2D+T1": {
+      "pooled_r2": 0.7303423481331044,
+      "rmse": 0.4768677976826509,
+      "mae": 0.3685513242689932
+    },
+    "B2D+T1::MAIN": {
+      "pooled_r2": 0.7705125086674703,
+      "rmse": 0.4255992283733147,
+      "n_rows": 955,
+      "n_compounds": 23
+    },
+    "B2D+T1::NOVEL": {
+      "pooled_r2": 0.6225367697902737,
+      "rmse": 0.6243812007768419,
+      "n_rows": 272,
+      "n_compounds": 24
+    },
+    "B2D+pKa": {
+      "pooled_r2": 0.7386673808964397,
+      "rmse": 0.46944901518224647,
+      "mae": 0.3639669528590055
+    },
+    "B2D+pKa::MAIN": {
+      "pooled_r2": 0.7583565373352921,
+      "rmse": 0.43672579881510165,
+      "n_rows": 955,
+      "n_compounds": 23
+    },
+    "B2D+pKa::NOVEL": {
+      "pooled_r2": 0.6858169721183218,
+      "rmse": 0.5696444270489963,
+      "n_rows": 272,
+      "n_compounds": 24
+    }
+  },
+  "bootstrap_pooled_r2_delta_mean": -0.009511128545872424,
+  "bootstrap_pooled_r2_delta_ci95": [
+    -0.02295573083621865,
+    0.0036933372328766065
+  ],
+  "bootstrap_pooled_r2_delta_mean_vs_pka": -2.064176527901962e-05,
+  "bootstrap_pooled_r2_delta_ci95_vs_pka": [
+    -0.04451289912949451,
+    0.03746061016848732
+  ],
+  "wilcoxon_rmse_t1_vs_base": {
+    "statistic": 386.0,
+    "p_value": 0.059891090527870006,
+    "n_pairs": 47,
+    "n_compounds_improved": 19
+  },
+  "wilcoxon_rmse_pka_vs_base": {
+    "statistic": 477.0,
+    "p_value": 0.3633418505970809
+  },
+  "shap": {
+    "B2D": {
+      "electrostatic_share": 0.0,
+      "size_share": 0.3391264689964667,
+      "pka_share": 0.0,
+      "electrostatic_abs": 0.0,
+      "total_abs": 1.3907716274261475
+    },
+    "B2D+T1": {
+      "electrostatic_share": 0.03657120467176238,
+      "size_share": 0.36811822604739725,
+      "pka_share": 0.0,
+      "electrostatic_abs": 0.052139390259981155,
+      "total_abs": 1.4256951808929443
+    },
+    "B2D+pKa": {
+      "electrostatic_share": 0.0,
+      "size_share": 0.3394247246441267,
+      "pka_share": 0.08319929681629487,
+      "electrostatic_abs": 0.0,
+      "total_abs": 1.3573594093322754
+    }
+  },
+  "verdicts": {
+    "P1_main_series_unchanged": {
+      "pass": false,
+      "mean_delta_r2_MAIN": 0.08438988693963238,
+      "criterion": "|mean delta R2 (MAIN)| < 0.02"
+    },
+    "P2_novel_group_improves": {
+      "pass": false,
+      "n_compounds_delta_r2_ge_0.15": 2,
+      "compounds": [
+        "8:2 Cl-PFAES",
+        "PFOAAmS"
+      ],
+      "criterion": ">=3 compounds with delta R2 >= +0.15"
+    },
+    "P3_gain_concentrated_in_novel": {
+      "pass": true,
+      "share_of_sse_improvement_from_NOVEL": -0.8921651507322091,
+      "sse_base": 269.61232178196246,
+      "sse_t1": 279.023353964643
+    },
+    "P4_electrostatic_shap_share_up": {
+      "pass": true,
+      "share_B2D": 0.0,
+      "share_B2D+T1": 0.03657120467176238
+    },
+    "P5_mmff_electrostatics_match_pka_arm": {
+      "pass": false,
+      "novel_r2_B2D+T1": 0.6225367697902737,
+      "novel_r2_B2D+pKa": 0.6858169721183218,
+      "criterion": "MMFF arm within 0.02 R2 of pKa arm on NOVEL group"
+    }
+  },
+  "decision": "STOP / DOWNGRADE: P2 not met -> deliverable-only paper (S-A + S-B), no computational chemistry"
+}

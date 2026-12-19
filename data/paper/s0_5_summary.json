@@ -1,0 +1,91 @@
+{
+  "stage": "S0.5",
+  "spec": "docs/superpowers/specs/2026-12-18-pfas-kd-paper-redesign-design.md",
+  "metrics": {
+    "B2D": {
+      "pooled_r2": 0.7394374894679296,
+      "rmse": 0.468756806444004
+    },
+    "B2D::MAIN": {
+      "pooled_r2": 0.7718588351137846,
+      "rmse": 0.4243489677144945,
+      "n_compounds": 23
+    },
+    "B2D::NOVEL": {
+      "pooled_r2": 0.6524242034114516,
+      "rmse": 0.5991523346436216,
+      "n_compounds": 24
+    },
+    "B2D+pKa": {
+      "pooled_r2": 0.7386673808964397,
+      "rmse": 0.46944901518224647
+    },
+    "B2D+pKa::MAIN": {
+      "pooled_r2": 0.7583565373352921,
+      "rmse": 0.43672579881510165,
+      "n_compounds": 23
+    },
+    "B2D+pKa::NOVEL": {
+      "pooled_r2": 0.6858169721183218,
+      "rmse": 0.5696444270489963,
+      "n_compounds": 24
+    },
+    "B2D+T1": {
+      "pooled_r2": 0.7303423481331044,
+      "rmse": 0.4768677976826509
+    },
+    "B2D+T1::MAIN": {
+      "pooled_r2": 0.7705125086674703,
+      "rmse": 0.4255992283733147,
+      "n_compounds": 23
+    },
+    "B2D+T1::NOVEL": {
+      "pooled_r2": 0.6225367697902736,
+      "rmse": 0.624381200776842,
+      "n_compounds": 24
+    },
+    "B2D+rule": {
+      "pooled_r2": 0.7290151826769322,
+      "rmse": 0.4780398498475156
+    },
+    "B2D+rule::MAIN": {
+      "pooled_r2": 0.7556165852018492,
+      "rmse": 0.4391947976368912,
+      "n_compounds": 23
+    },
+    "B2D+rule::NOVEL": {
+      "pooled_r2": 0.657617114421944,
+      "rmse": 0.5946597123464374,
+      "n_compounds": 24
+    }
+  },
+  "speciation_audit": {
+    "n_agree": 47,
+    "n_total": 47
+  },
+  "verdicts": {
+    "rule_reproduces_pka_gain": {
+      "pass": false,
+      "novel_r2_B2D": 0.6524242034114516,
+      "novel_r2_B2D+rule": 0.657617114421944,
+      "novel_r2_B2D+pKa": 0.6858169721183218,
+      "novel_r2_B2D+T1": 0.6225367697902736,
+      "criterion": "B2D+rule within 0.02 R2 of B2D+pKa on the NOVEL group"
+    },
+    "rule_beats_base": {
+      "pass": false,
+      "delta_novel_pooled_r2": 0.0051929110104924625,
+      "bootstrap_delta_mean": 0.005804911681087431,
+      "bootstrap_delta_ci95": [
+        -0.026264527693418725,
+        0.04506090848473696
+      ]
+    },
+    "rule_speciation_agrees_with_compiler": {
+      "pass": true,
+      "n_agree": 47,
+      "n_total": 47
+    }
+  },
+  "decision": "DO NOT extend to 11,000: the list must carry a 'speciation required' flag"
+}
