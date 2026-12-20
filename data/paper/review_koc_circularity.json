@@ -1,0 +1,11 @@
+{
+  "n_rows": 1227,
+  "n_koc_derived": 83,
+  "mean_abs_logkd_minus_logkoc": 1.8817,
+  "mean_abs_log_foc": 1.8817,
+  "identity_gap": 0.0,
+  "share_reported_equals_definitional": 1.0,
+  "share_reported_equals_definitional_excluding_koc_derived": 1.0,
+  "verdict": "DEFINITIONAL_ARTIFACT",
+  "interpretation": "the reported Kd/Koc difference is the identity Kd = Koc x foc and carries no information about PFAS; section 3.6 must be rewritten or removed"
+}
