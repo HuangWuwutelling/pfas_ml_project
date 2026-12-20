@@ -1,0 +1,229 @@
+{
+  "stage": "S2a",
+  "spec": "docs/superpowers/specs/2026-12-18-pfas-kd-paper-redesign-design.md",
+  "model": "crossed random effects: compound + soil + study, REML",
+  "n": 1227,
+  "n_compounds": 47,
+  "n_soil_samples": 448,
+  "n_studies": 47,
+  "selftest_recovery": {
+    "pass": true,
+    "mean_relative_error": 0.08046200106548167,
+    "details": [
+      {
+        "seed": 0,
+        "all_within_tol": true,
+        "estimated": [
+          0.35176883672552717,
+          0.21433504571202186,
+          0.17912315075615082,
+          0.24573795080509042
+        ],
+        "rel_err": [
+          0.12057790818618214,
+          0.07167522856010924,
+          0.19415433837433882,
+          0.017048196779638314
+        ]
+      },
+      {
+        "seed": 1,
+        "all_within_tol": true,
+        "estimated": [
+          0.43532618406072854,
+          0.20088695523900896,
+          0.12039971313431101,
+          0.23939878726478575
+        ],
+        "rel_err": [
+          0.08831546015182129,
+          0.004434776195044732,
+          0.19733524577125988,
+          0.042404850940857
+        ]
+      },
+      {
+        "seed": 2,
+        "all_within_tol": true,
+        "estimated": [
+          0.3412025744209098,
+          0.2074442966243511,
+          0.14398913747284994,
+          0.24995556456704887
+        ],
+        "rel_err": [
+          0.1469935639477256,
+          0.03722148312175544,
+          0.04007241684766701,
+          0.0001777417318045149
+        ]
+      },
+      {
+        "seed": 3,
+        "all_within_tol": true,
+        "estimated": [
+          0.406611075713125,
+          0.19196224453392802,
+          0.1282875473275961,
+          0.26048053473335375
+        ],
+        "rel_err": [
+          0.016527689282812424,
+          0.04018877733035997,
+          0.1447496844826927,
+          0.04192213893341501
+        ]
+      },
+      {
+        "seed": 4,
+        "all_within_tol": true,
+        "estimated": [
+          0.29714173904302515,
+          0.18355203389049843,
+          0.15745087326388096,
+          0.24590436267341717
+        ],
+        "rel_err": [
+          0.25714565239243714,
+          0.08223983054750791,
+          0.04967248842587313,
+          0.016382549306331318
+        ]
+      }
+    ]
+  },
+  "model1_intercept_only": {
+    "variance": {
+      "compound": 0.9649729489635815,
+      "soil": 0.06612424322573325,
+      "study": 0.19664508581515974,
+      "residual": 0.10614939914210272
+    },
+    "share": {
+      "compound": 0.723426771076212,
+      "soil": 0.04957242357729102,
+      "study": 0.14742208020655562,
+      "residual": 0.07957872513994124
+    },
+    "sd_log_units": {
+      "compound": 0.9823303665079185,
+      "soil": 0.25714634593113167,
+      "study": 0.44344682411215863,
+      "residual": 0.325805769043617
+    },
+    "profile_ci95": {
+      "compound": [
+        0.5852856793397265,
+        1.590971426606486
+      ],
+      "soil": [
+        0.0514976124042051,
+        0.08490520896108371
+      ],
+      "study": [
+        0.11927127362871624,
+        0.41629764993749396
+      ]
+    }
+  },
+  "model2_after_covariates": {
+    "variance": {
+      "compound": 0.9865357106868323,
+      "soil": 0.02839389370159765,
+      "study": 0.10392322868612976,
+      "residual": 0.10173072158188151
+    },
+    "share": {
+      "compound": 0.8082492238431915,
+      "soil": 0.023262556334858787,
+      "study": 0.0851422487953978,
+      "residual": 0.08334597102655193
+    },
+    "sd_log_units": {
+      "compound": 0.9932450406052035,
+      "soil": 0.16850487738222195,
+      "study": 0.3223712590882285,
+      "residual": 0.318952538133625
+    }
+  },
+  "ols_sequential_partition": [
+    {
+      "step": "compound",
+      "n_params": 47,
+      "sse": 347.35238935514656,
+      "df_resid": 1180,
+      "R2": 0.6643068461726913,
+      "partial_R2": NaN,
+      "partial_F": NaN,
+      "order": "compound -> soil -> study"
+    },
+    {
+      "step": "soil",
+      "n_params": 491,
+      "sse": 83.7316272120282,
+      "df_resid": 736,
+      "R2": 0.9190789098469123,
+      "partial_R2": 0.7589432812957628,
+      "partial_F": 5.218971488246836,
+      "order": "compound -> soil -> study"
+    },
+    {
+      "step": "study",
+      "n_params": 492,
+      "sse": 83.72568053566133,
+      "df_resid": 735,
+      "R2": 0.9190846569170508,
+      "partial_R2": 7.102067121921321e-05,
+      "partial_F": 0.052203900902204045,
+      "order": "compound -> soil -> study"
+    },
+    {
+      "step": "compound",
+      "n_params": 47,
+      "sse": 347.35238935514656,
+      "df_resid": 1180,
+      "R2": 0.6643068461726913,
+      "partial_R2": NaN,
+      "partial_F": NaN,
+      "order": "compound -> study -> soil"
+    },
+    {
+      "step": "soil",
+      "n_params": 89,
+      "sse": 190.68137693660944,
+      "df_resid": 1138,
+      "R2": 0.8157190370308998,
+      "partial_R2": 0.45104342799942737,
+      "partial_F": 22.262469740364306,
+      "order": "compound -> study -> soil"
+    },
+    {
+      "step": "study",
+      "n_params": 492,
+      "sse": 83.72568053566133,
+      "df_resid": 735,
+      "R2": 0.9190846569170508,
+      "partial_R2": 0.5609131742136765,
+      "partial_F": 2.3298476677322073,
+      "order": "compound -> study -> soil"
+    }
+  ],
+  "ols_partition_note": "soils are nested within studies; the dummy-variable partition is order-dependent and cannot separate the two factors - the variance-components model is required",
+  "mom_study_crosscheck": {
+    "var_total_between_study_mom": 0.19959274896405557,
+    "noise_correction_rows": 0.07199945236834424,
+    "sigma2_e_compound_only": 0.29436643165690385,
+    "mean_inverse_n_rows": 0.24459124623375042,
+    "mean_inverse_n_soils": 0.4276714176182261,
+    "compound_imbalance_term": 1.3393845405636617,
+    "n_studies": 47.0,
+    "note": "upper bound on the study-level variance; dummy-variable approaches cannot separate study from soil because soils are nested within studies"
+  },
+  "headline": {
+    "between_study_sd_log_units": 0.44344682411215863,
+    "between_study_share_of_total_variance": 0.14742208020655562,
+    "between_study_share_after_covariates": 0.0851422487953978,
+    "between_compound_sd_log_units": 0.9823303665079185,
+    "residual_sd_log_units": 0.325805769043617
+  }
+}

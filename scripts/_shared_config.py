@@ -201,6 +201,26 @@ def soil_only_features():
     return list(SOIL_FEATURES)
 
 
+def conformal_q(residuals, alpha=0.10):
+    """Split-conformal quantile from (leave-one-out) residuals.
+
+    Returns the smallest |residual| at the ceil((n+1)(1-alpha))-th order
+    statistic, i.e. the half-width of a distribution-free prediction interval
+    that covers at least 1-alpha of the calibration residuals.
+
+    Shared by paper_21 (priority list) and paper_22 (replacement table) so that
+    the two deliverables use the same uncertainty convention.
+    """
+    import numpy as _np
+    r = _np.sort(_np.abs(_np.asarray(residuals, dtype=float)))
+    n = len(r)
+    if n == 0:
+        return float("nan")
+    k = int(_np.ceil((n + 1) * (1 - alpha)))
+    k = min(max(k, 1), n)
+    return float(r[k - 1])
+
+
 def feature_matrix_path():
     """Return absolute path to feature_matrix_kd.csv (canonical training input)."""
     return FEATURE_MATRIX

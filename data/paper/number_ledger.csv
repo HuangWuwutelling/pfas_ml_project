@@ -1,0 +1,187 @@
+key,value,unit,source_file,source_json_path,note
+variance.compound.share,0.7234,fraction,variance_components.json,model1_intercept_only.share.compound,
+variance.compound.variance,0.965,log10^2,variance_components.json,model1_intercept_only.variance.compound,
+variance.compound.sd_log_units,0.9823,log10 units,variance_components.json,model1_intercept_only.sd_log_units.compound,
+variance.compound.share_after_covariates,0.8082,fraction,variance_components.json,model2_after_covariates.share.compound,
+variance.compound.variance_after_covariates,0.9865,log10^2,variance_components.json,model2_after_covariates.variance.compound,
+variance.compound.sd_after_covariates,0.9932,log10 units,variance_components.json,model2_after_covariates.sd_log_units.compound,
+variance.soil.share,0.0496,fraction,variance_components.json,model1_intercept_only.share.soil,
+variance.soil.variance,0.0661,log10^2,variance_components.json,model1_intercept_only.variance.soil,
+variance.soil.sd_log_units,0.2571,log10 units,variance_components.json,model1_intercept_only.sd_log_units.soil,
+variance.soil.share_after_covariates,0.0233,fraction,variance_components.json,model2_after_covariates.share.soil,
+variance.soil.variance_after_covariates,0.0284,log10^2,variance_components.json,model2_after_covariates.variance.soil,
+variance.soil.sd_after_covariates,0.1685,log10 units,variance_components.json,model2_after_covariates.sd_log_units.soil,
+variance.study.share,0.1474,fraction,variance_components.json,model1_intercept_only.share.study,
+variance.study.variance,0.1966,log10^2,variance_components.json,model1_intercept_only.variance.study,
+variance.study.sd_log_units,0.4434,log10 units,variance_components.json,model1_intercept_only.sd_log_units.study,
+variance.study.share_after_covariates,0.0851,fraction,variance_components.json,model2_after_covariates.share.study,
+variance.study.variance_after_covariates,0.1039,log10^2,variance_components.json,model2_after_covariates.variance.study,
+variance.study.sd_after_covariates,0.3224,log10 units,variance_components.json,model2_after_covariates.sd_log_units.study,
+variance.residual.share,0.0796,fraction,variance_components.json,model1_intercept_only.share.residual,
+variance.residual.variance,0.1061,log10^2,variance_components.json,model1_intercept_only.variance.residual,
+variance.residual.sd_log_units,0.3258,log10 units,variance_components.json,model1_intercept_only.sd_log_units.residual,
+variance.residual.share_after_covariates,0.0833,fraction,variance_components.json,model2_after_covariates.share.residual,
+variance.residual.variance_after_covariates,0.1017,log10^2,variance_components.json,model2_after_covariates.variance.residual,
+variance.residual.sd_after_covariates,0.319,log10 units,variance_components.json,model2_after_covariates.sd_log_units.residual,
+variance.total.sd_log_units,1.1549,log10 units,variance_components.json,model1_intercept_only,
+variance.study.ci95_low,0.1193,log10^2,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.study.ci95_high,0.4163,log10^2,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.study.sd_ci95_low,0.3454,log10 units,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.study.sd_ci95_high,0.6452,log10 units,variance_components.json,model1_intercept_only.profile_ci95.study,
+variance.mom_total_between_study,0.1996,log10^2,variance_components.json,mom_study_crosscheck,moment estimate from compound-residualised study means
+loo.random_split.r2,0.8703,fraction,s0_summary.json,reference,"paper_03 80/20 test split, Combined model"
+loo.random_split.rmse,0.3327,log10 units,kd_model_results.csv,Combined model RMSE on the 80/20 test split,
+loo.study.simplified.rmse,0.5956,log10 units,loo_study_summary.json,metrics.simplified_4.rmse,
+loo.compound.r2,0.7394,fraction,loo_study_summary.json,reference_loo_compound,
+loo.compound.rmse,0.4688,log10 units,loo_study_summary.json,reference_loo_compound,
+loo.study.r2,0.6516,fraction,loo_study_summary.json,metrics.full_234.pooled_r2,
+loo.study.rmse,0.542,log10 units,loo_study_summary.json,metrics.full_234.rmse,
+loo.study.simplified_r2,0.5794,fraction,loo_study_summary.json,metrics.simplified_4.pooled_r2,
+loo.study.realised_lab_effect_variance,0.0815,log10^2,loo_study_summary.json,realised_lab_effect.implied_lab_effect_variance,independent empirical estimate of the laboratory effect
+loo.study.per_study_bias_sd,0.3916,log10 units,loo_study_summary.json,realised_lab_effect.per_study_bias_sd,
+loo.study.per_study_bias_min,-1.0968,log10 units,loo_study_summary.json,realised_lab_effect.per_study_bias_min,
+loo.study.per_study_bias_max,1.0251,log10 units,loo_study_summary.json,realised_lab_effect.per_study_bias_max,
+loo.study.n_studies_bias_gt_0_3,21.0,count,loo_study_summary.json,realised_lab_effect.n_studies_abs_bias_gt_0_3,
+loo.study.n_studies,47.0,count,loo_study_summary.json,realised_lab_effect.n_studies,
+arms.base.pooled_r2,0.7394,fraction,s0_5_summary.json,metrics.B2D.pooled_r2,
+arms.base.novel_r2,0.6524,fraction,s0_5_summary.json,metrics.B2D::NOVEL.pooled_r2,
+arms.base.main_r2,0.7719,fraction,s0_5_summary.json,metrics.B2D::MAIN.pooled_r2,
+arms.base.novel_r2_delta,0.0,fraction,s0_5_summary.json,metrics.B2D::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.t1.pooled_r2,0.7303,fraction,s0_5_summary.json,metrics.B2D+T1.pooled_r2,
+arms.t1.novel_r2,0.6225,fraction,s0_5_summary.json,metrics.B2D+T1::NOVEL.pooled_r2,
+arms.t1.main_r2,0.7705,fraction,s0_5_summary.json,metrics.B2D+T1::MAIN.pooled_r2,
+arms.t1.novel_r2_delta,-0.0299,fraction,s0_5_summary.json,metrics.B2D+T1::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.pka.pooled_r2,0.7387,fraction,s0_5_summary.json,metrics.B2D+pKa.pooled_r2,
+arms.pka.novel_r2,0.6858,fraction,s0_5_summary.json,metrics.B2D+pKa::NOVEL.pooled_r2,
+arms.pka.main_r2,0.7584,fraction,s0_5_summary.json,metrics.B2D+pKa::MAIN.pooled_r2,
+arms.pka.novel_r2_delta,0.0334,fraction,s0_5_summary.json,metrics.B2D+pKa::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.rule.pooled_r2,0.729,fraction,s0_5_summary.json,metrics.B2D+rule.pooled_r2,
+arms.rule.novel_r2,0.6576,fraction,s0_5_summary.json,metrics.B2D+rule::NOVEL.pooled_r2,
+arms.rule.main_r2,0.7556,fraction,s0_5_summary.json,metrics.B2D+rule::MAIN.pooled_r2,
+arms.rule.novel_r2_delta,0.0052,fraction,s0_5_summary.json,metrics.B2D+rule::NOVEL.pooled_r2 - metrics.B2D::NOVEL.pooled_r2,
+arms.t1.n_compounds_improved,19.0,count,s0_summary.json,wilcoxon_rmse_t1_vs_base.n_compounds_improved,
+arms.t1.wilcoxon_p,0.0599,fraction,s0_summary.json,wilcoxon_rmse_t1_vs_base.p_value,
+speciation.audit_agreement,47.0,compounds,s0_5_summary.json,speciation_audit.n_agree,
+speciation.audit_total,47.0,compounds,s0_5_summary.json,speciation_audit.n_total,
+speciation.UNAMBIGUOUS.n_compounds,34.0,count,s0_6_summary.json,metrics.UNAMBIGUOUS.n_compounds,
+speciation.UNAMBIGUOUS.mean_delta_r2_rule,0.5539,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.mean_delta_r2_rule,
+speciation.UNAMBIGUOUS.mean_delta_r2_pka,0.4514,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.mean_delta_r2_pka,
+speciation.UNAMBIGUOUS.pooled_r2_rule,0.7427,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.pooled_r2_B2D+rule,
+speciation.UNAMBIGUOUS.pooled_r2_pka,0.7442,fraction,s0_6_summary.json,metrics.UNAMBIGUOUS.pooled_r2_B2D+pKa,
+speciation.PH-SENSITIVE.n_compounds,13.0,count,s0_6_summary.json,metrics.PH-SENSITIVE.n_compounds,
+speciation.PH-SENSITIVE.mean_delta_r2_rule,-0.2483,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.mean_delta_r2_rule,
+speciation.PH-SENSITIVE.mean_delta_r2_pka,-0.0062,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.mean_delta_r2_pka,
+speciation.PH-SENSITIVE.pooled_r2_rule,0.5833,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.pooled_r2_B2D+rule,
+speciation.PH-SENSITIVE.pooled_r2_pka,0.6648,fraction,s0_6_summary.json,metrics.PH-SENSITIVE.pooled_r2_B2D+pKa,
+dataset.n_rows,1227.0,count,feature_matrix_kd_info.txt,,rows used for modelling
+dataset.n_compounds,47.0,count,feature_matrix_kd_info.txt,,
+dataset.n_soils,448.0,count,variance_components.json,n_soil_samples,composite key author|sample-tag
+dataset.n_studies,47.0,count,variance_components.json,n_studies,
+dataset.n_source_entries,1849.0,count,feature_matrix_kd_info.txt,,"rows exported from the SI 'Final data' sheet, including trailing empty rows"
+dataset.source_rows_compiled,1274.0,count,es4c13284_si_002.xlsx,,Kd entries compiled by Fabregat-Palau et al. (2025)
+dataset.source_outliers_removed,47.0,count,es4c13284_si_002.xlsx,,outliers removed by the source compilation (4% of the compiled entries)
+dataset.matrix_soil_rows,1119.0,count,Final_data.csv,,rows with matrix = soil
+dataset.matrix_sediment_rows,108.0,count,Final_data.csv,,rows with matrix = sediment
+provenance.n_directly_reported,951.0,count,Final_data.csv,provenance_class,Kd reported as measured in the primary study
+provenance.n_compiler_derived,193.0,count,Final_data.csv,provenance_class,"derived, calculated or extracted by the compilers"
+provenance.n_koc_derived,83.0,count,Final_data.csv,provenance_class,Kd derived from a reported or calculated Koc
+koc.mean_abs_log_difference,1.8817,log10 units,feature_matrix_kd.csv,log_Kd vs log_Koc,mean |log Kd - log Koc| over 1227 paired rows
+koc.n_pairs,1227.0,count,feature_matrix_kd.csv,,
+koc.pfna_r_with_corg,0.831,Pearson r,feature_matrix_kd.csv,PFNA rows,n = 33
+koc.pfna_r_with_logkoc,0.1098,Pearson r,feature_matrix_kd.csv,PFNA rows,n = 33
+deliverable.priority_list.n_compounds,10971.0,count,priority_list_summary.json,n_compounds,
+deliverable.reference_soil.Corg_%,1.3,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.pH,6.5223,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.CEC,13.3,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.Sand,45.6,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.Silt,25.2,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.Clay,24.2,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.Fe_g_kg,6.478,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.Al_g_kg,1.732,soil property,priority_list_summary.json,reference_soil,
+deliverable.reference_soil.foc,0.013,soil property,priority_list_summary.json,reference_soil,
+deliverable.priority_list.conformal_q_90,0.7987,log10 units,priority_list_summary.json,conformal_q_90,90% conformal half-width from the leave-one-compound-out residuals
+deliverable.priority_list.n_unambiguous,9711.0,count,priority_list_summary.json,n_by_speciation_class.UNAMBIGUOUS,
+deliverable.priority_list.n_ph-sensitive,1260.0,count,priority_list_summary.json,n_by_speciation_class.PH-SENSITIVE,
+deliverable.priority_list.n_tier_C,5251.0,count,priority_list_summary.json,n_by_reliability_tier.C,
+deliverable.priority_list.n_tier_B,4719.0,count,priority_list_summary.json,n_by_reliability_tier.B,
+deliverable.priority_list.n_tier_A,1001.0,count,priority_list_summary.json,n_by_reliability_tier.A,
+deliverable.priority_list.n_classes_without_experimental_kd,6733.0,count,priority_list_summary.json,n_compounds_in_classes_without_experimental_kd,compounds whose functional class has no experimental Kd at all
+deliverable.replacement_table.n_tier_C,21.0,count,replacement_chemistry_table.csv,reliability_tier=C,
+deliverable.replacement_table.n_tier_B,13.0,count,replacement_chemistry_table.csv,reliability_tier=B,
+deliverable.replacement_table.n_tier_A,13.0,count,replacement_chemistry_table.csv,reliability_tier=A,
+deliverable.replacement_table.n_measured_in_this_compilation,31.0,count,replacement_chemistry_table.csv,evidence_level=measured in this compilation,
+deliverable.replacement_table.n_cross-compilation_benchmarked,10.0,count,replacement_chemistry_table.csv,evidence_level=cross-compilation benchmarked,
+deliverable.replacement_table.n_model_extrapolation,6.0,count,replacement_chemistry_table.csv,evidence_level=model extrapolation,
+provenance.scenario.all.n_rows,1227.0,count,provenance_sensitivity.csv,scenario=all,
+provenance.scenario.all.pooled_r2,0.7394,fraction,provenance_sensitivity.csv,scenario=all,
+provenance.scenario.exclude_koc_derived.n_rows,1144.0,count,provenance_sensitivity.csv,scenario=exclude_koc_derived,
+provenance.scenario.exclude_koc_derived.pooled_r2,0.7336,fraction,provenance_sensitivity.csv,scenario=exclude_koc_derived,
+provenance.scenario.directly_reported_only.n_rows,951.0,count,provenance_sensitivity.csv,scenario=directly_reported_only,
+provenance.scenario.directly_reported_only.pooled_r2,0.6975,fraction,provenance_sensitivity.csv,scenario=directly_reported_only,
+provenance.scenario.all.delta_r2,0.0,fraction,provenance_sensitivity.csv,scenario=all,
+provenance.scenario.exclude_koc_derived.delta_r2,-0.0058,fraction,provenance_sensitivity.csv,scenario=exclude_koc_derived,
+provenance.scenario.directly_reported_only.delta_r2,-0.0419,fraction,provenance_sensitivity.csv,scenario=directly_reported_only,
+algorithms.xgboost.combined_r2,0.8703,fraction,kd_model_results_comparison.csv,"model_name=XGBoost,variant=combined",
+algorithms.xgboost.combined_cv_r2,0.833,fraction,kd_model_results_comparison.csv,"model_name=XGBoost,variant=combined",
+algorithms.lightgbm.combined_r2,0.8789,fraction,kd_model_results_comparison.csv,"model_name=LightGBM,variant=combined",
+algorithms.lightgbm.combined_cv_r2,0.8404,fraction,kd_model_results_comparison.csv,"model_name=LightGBM,variant=combined",
+algorithms.randomforest.combined_r2,0.8394,fraction,kd_model_results_comparison.csv,"model_name=RandomForest,variant=combined",
+algorithms.randomforest.combined_cv_r2,0.8069,fraction,kd_model_results_comparison.csv,"model_name=RandomForest,variant=combined",
+algorithms.catboost.combined_r2,0.8797,fraction,kd_model_results_comparison.csv,"model_name=CatBoost,variant=combined",
+algorithms.catboost.combined_cv_r2,0.8429,fraction,kd_model_results_comparison.csv,"model_name=CatBoost,variant=combined",
+algorithms.combined_r2_min,0.8394,fraction,kd_model_results_comparison.csv,variant=combined,
+algorithms.combined_r2_max,0.8797,fraction,kd_model_results_comparison.csv,variant=combined,
+algorithms.combined_r2_spread,0.0403,fraction,kd_model_results_comparison.csv,variant=combined,
+dataset.log_kd_min,-1.3979,log10 units,feature_matrix_kd.csv,log_Kd,
+dataset.log_kd_max,3.9532,log10 units,feature_matrix_kd.csv,log_Kd,
+dataset.log_kd_sd,0.9187,log10 units,feature_matrix_kd.csv,log_Kd,
+variance.ols.comp_soil_study.compound.r2,0.6643,fraction,variance_ols_partition.csv,compound -> soil -> study / compound,
+variance.ols.comp_soil_study.compound.sse,347.3524,sum of squares,variance_ols_partition.csv,compound -> soil -> study / compound,
+variance.ols.comp_soil_study.soil.r2,0.9191,fraction,variance_ols_partition.csv,compound -> soil -> study / soil,
+variance.ols.comp_soil_study.soil.sse,83.7316,sum of squares,variance_ols_partition.csv,compound -> soil -> study / soil,
+variance.ols.comp_soil_study.soil.partial_r2,0.7589,fraction,variance_ols_partition.csv,compound -> soil -> study / soil,
+variance.ols.comp_soil_study.soil.partial_f,5.219,F,variance_ols_partition.csv,compound -> soil -> study / soil,
+variance.ols.comp_soil_study.study.r2,0.9191,fraction,variance_ols_partition.csv,compound -> soil -> study / study,
+variance.ols.comp_soil_study.study.sse,83.7257,sum of squares,variance_ols_partition.csv,compound -> soil -> study / study,
+variance.ols.comp_soil_study.study.partial_r2,0.0001,fraction,variance_ols_partition.csv,compound -> soil -> study / study,
+variance.ols.comp_soil_study.study.partial_f,0.0522,F,variance_ols_partition.csv,compound -> soil -> study / study,
+variance.ols.comp_study_soil.compound.r2,0.6643,fraction,variance_ols_partition.csv,compound -> study -> soil / compound,
+variance.ols.comp_study_soil.compound.sse,347.3524,sum of squares,variance_ols_partition.csv,compound -> study -> soil / compound,
+variance.ols.comp_study_soil.soil.r2,0.8157,fraction,variance_ols_partition.csv,compound -> study -> soil / soil,
+variance.ols.comp_study_soil.soil.sse,190.6814,sum of squares,variance_ols_partition.csv,compound -> study -> soil / soil,
+variance.ols.comp_study_soil.soil.partial_r2,0.451,fraction,variance_ols_partition.csv,compound -> study -> soil / soil,
+variance.ols.comp_study_soil.soil.partial_f,22.2625,F,variance_ols_partition.csv,compound -> study -> soil / soil,
+variance.ols.comp_study_soil.study.r2,0.9191,fraction,variance_ols_partition.csv,compound -> study -> soil / study,
+variance.ols.comp_study_soil.study.sse,83.7257,sum of squares,variance_ols_partition.csv,compound -> study -> soil / study,
+variance.ols.comp_study_soil.study.partial_r2,0.5609,fraction,variance_ols_partition.csv,compound -> study -> soil / study,
+variance.ols.comp_study_soil.study.partial_f,2.3298,F,variance_ols_partition.csv,compound -> study -> soil / study,
+selftest.truth_variance.compound,0.4,log10^2,variance_components.json,selftest_recovery,synthetic variance component used to validate the REML implementation
+selftest.truth_variance.soil,0.2,log10^2,variance_components.json,selftest_recovery,synthetic variance component used to validate the REML implementation
+selftest.truth_variance.study,0.15,log10^2,variance_components.json,selftest_recovery,synthetic variance component used to validate the REML implementation
+selftest.truth_variance.residual,0.25,log10^2,variance_components.json,selftest_recovery,synthetic variance component used to validate the REML implementation
+selftest.mean_relative_error,0.0805,relative error,variance_components.json,selftest_recovery.mean_relative_error,
+literature.fu2025.cv_r2,0.89,,external: Fu et al. (2025) doi:10.1021/acs.est.4c11313,,cross-validated R2 reported by Fu et al. (2025) on their 44-compound meta-analysis
+literature.xie2024.in_sample_r2,0.93,,external: Xie et al. (2024) doi:10.1016/j.scitotenv.2024.176575,,"in-sample R2 reported by Xie et al. (2024) on 2,148 measurements"
+literature.fabregat_palau2025.rpd,3.16,,external: Fabregat-Palau et al. (2025) doi:10.1021/acs.est.4c13284,,ratio of performance to deviation reported by Fabregat-Palau et al. (2025)
+literature.kookana2023.lab_spread_low,0.5,,external: Kookana et al. (2023) doi:10.1071/SR22183,,lower end of the inter-laboratory spread quoted by Kookana et al. (2023)
+literature.kookana2023.lab_spread_high,1.5,,external: Kookana et al. (2023) doi:10.1071/SR22183,,upper end of the inter-laboratory spread quoted by Kookana et al. (2023)
+method.class_pka.carboxyl,-0.2,,_speciation_rules.py,,class pKa assigned to carboxylic acids
+method.class_pka.sulfonic,0.1,,_speciation_rules.py,,class pKa assigned to sulfonic acids
+method.class_pka.phosphonic_1,2.4,,_speciation_rules.py,,first class pKa of phosphonic acids
+method.class_pka.phosphonic_2,4.5,,_speciation_rules.py,,second class pKa of phosphonic acids
+method.class_pka.sulfonamide,6.2,,_speciation_rules.py,,class pKa assigned to sulfonamide N-H
+method.class_pka.amine,9.2,,_speciation_rules.py,,class pKa assigned to protonatable amines
+method.soil_ph_window_min,4.0,,_speciation_rules.py,,lower end of the experimental soil pH window
+method.soil_ph_window_max,8.0,,_speciation_rules.py,,upper end of the experimental soil pH window
+method.conformal_alpha,0.1,,_shared_config.py,,conformal miscoverage level
+method.cv_threshold_tol,0.25,,paper_15_s0_diagnostic.py,,median conformer CV above which a descriptor is excluded
+method.tolerance_high,0.35,,paper_18_variance_decomposition.py,,relative tolerance for the synthetic variance-component recovery check
+method.sensitivity_threshold,0.3,,paper_21_chemical_space_priorities.py,,Tanimoto similarity above which a compound counts as inside the domain
+method.in_domain_similarity,0.55,,paper_21_chemical_space_priorities.py,,Tanimoto similarity above which the model is expected to transfer
+dataset.log_kd_range,5.3512,log10 units,feature_matrix_kd.csv,log_Kd,span of the measured log Kd values
+validation.drop_random_to_compound,0.1309,fraction,loo_study_summary.json,derived,random split minus leave-one-compound-out
+validation.drop_compound_to_study,0.0878,fraction,loo_study_summary.json,derived,leave-one-compound-out minus leave-one-study-out
+validation.drop_random_to_study,0.2187,fraction,loo_study_summary.json,derived,random split minus leave-one-study-out
+triangulation.lab_effect_sd_range_low,0.2855,log10 units,variance_components.json,derived,"smallest of the four independent laboratory-effect estimates, as a standard deviation"
+triangulation.lab_effect_sd_range_high,0.4468,log10 units,variance_components.json,derived,"largest of the four independent laboratory-effect estimates, as a standard deviation"
+provenance.n_koc_derived_share,0.0676,fraction,Final_data.csv,provenance_class,share of the training targets derived from Koc

@@ -1,0 +1,62 @@
+{
+  "stage": "S2b",
+  "spec": "docs/superpowers/specs/2026-12-18-pfas-kd-paper-redesign-design.md",
+  "protocol": "leave-one-primary-study-out (47 folds)",
+  "n_rows": 1227,
+  "n_studies": 47,
+  "metrics": {
+    "full_234": {
+      "pooled_r2": 0.6516100638038178,
+      "rmse": 0.5420313705214945,
+      "mae": 0.4332237367358283,
+      "median_per_study_rmse": 0.4673369695302645,
+      "n_studies_with_r2": 38,
+      "n_studies_r2_gt_0": 22,
+      "n_studies_r2_gt_0_5": 13
+    },
+    "simplified_4": {
+      "pooled_r2": 0.5794120589661618,
+      "rmse": 0.5955524698887132,
+      "mae": 0.4666755508787698,
+      "median_per_study_rmse": 0.48529169819036855,
+      "n_studies_with_r2": 38,
+      "n_studies_r2_gt_0": 18,
+      "n_studies_r2_gt_0_5": 12
+    }
+  },
+  "reference_loo_compound": {
+    "B2D_loo_compound": {
+      "pooled_r2": 0.7394374894679296,
+      "rmse": 0.468756806444004
+    }
+  },
+  "realised_lab_effect": {
+    "var_per_study_mean_residual": 0.15337642284282105,
+    "noise_correction": 0.07186042058247899,
+    "implied_lab_effect_variance": 0.08151600226034206,
+    "residual_sd": 0.5420313705214945,
+    "per_study_bias_sd": 0.39163302062367145,
+    "per_study_bias_min": -1.096781804928057,
+    "per_study_bias_max": 1.0251220997860966,
+    "n_studies_abs_bias_gt_0_3": 21,
+    "n_studies": 47
+  },
+  "reml_study_variance_reference": {
+    "model1_total_variance": 0.1966,
+    "model1_ci95": [
+      0.1193,
+      0.4163
+    ],
+    "model2_after_covariates": 0.1039,
+    "note": "the LOO-study model already uses the soil covariates, so it should track the model-2 REML value"
+  },
+  "random_split_reference": {
+    "pooled_r2": 0.87,
+    "note": "paper_03 test split"
+  },
+  "interpretation": {
+    "study_level_variance_share_from_S2a": 0.147,
+    "study_level_sd_log_units_from_S2a": 0.443,
+    "note": "LOO-study pooled R2 is the empirical price of transferring a model to a laboratory/protocol that was never represented in training; compare with LOO-compound (unseen compound, seen laboratories) and the random split (both seen)"
+  }
+}

@@ -18,6 +18,9 @@ Thumbs.db
 # Manuscript drafts (active editing, kept locally only — NOT pushed to GitHub)
 manuscript/
 
+# Manuscript v2 drafts (active editing, kept locally only — NOT pushed to GitHub)
+manuscript_v2/
+
 # Private downloads (not part of paper data)
 data/source/Key properties governing sorption–desorption behaviour of poly- and perfluoroalkyl substances in saturated and unsaturated soils.pdf
 data/source/Key properties governing sorption–desorption behaviour of poly- and perfluoroalkyl substances in saturated and unsaturated soils.pdf:Zone.Identifier
