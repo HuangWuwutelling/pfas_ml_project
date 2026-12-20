@@ -113,6 +113,12 @@ def main():
         add(f"variance.{comp}.share_after_covariates", round(m2["share"][comp], 4),
             "fraction", "variance_components.json",
             f"model2_after_covariates.share.{comp}")
+        add(f"variance.{comp}.variance_after_covariates",
+            round(m2["variance"][comp], 4), "log10^2", "variance_components.json",
+            f"model2_after_covariates.variance.{comp}")
+        add(f"variance.{comp}.sd_after_covariates",
+            round(m2["sd_log_units"][comp], 4), "log10 units",
+            "variance_components.json", f"model2_after_covariates.sd_log_units.{comp}")
     add("variance.total.sd_log_units",
         round(float(np.sqrt(sum(m1["variance"].values()))), 4), "log10 units",
         "variance_components.json", "model1_intercept_only")
@@ -134,6 +140,10 @@ def main():
     # ---- validation staircase (S2b) ----------------------------------------
     add("loo.random_split.r2", 0.8703, "fraction", "s0_summary.json",
         "reference", "paper_03 80/20 test split, Combined model")
+    add("loo.random_split.rmse", 0.3327, "log10 units", "kd_model_results.csv",
+        "Combined model RMSE on the 80/20 test split")
+    add("loo.study.simplified.rmse", round(loo["metrics"]["simplified_4"]["rmse"], 4),
+        "log10 units", "loo_study_summary.json", "metrics.simplified_4.rmse")
     add("loo.compound.r2",
         round(loo["reference_loo_compound"]["B2D_loo_compound"]["pooled_r2"], 4),
         "fraction", "loo_study_summary.json", "reference_loo_compound")
@@ -249,6 +259,9 @@ def main():
         pr = load("priority_list_summary.json")
         add("deliverable.priority_list.n_compounds", pr["n_compounds"], "count",
             "priority_list_summary.json", "n_compounds")
+        for soil_key, soil_val in pr["reference_soil"].items():
+            add(f"deliverable.reference_soil.{soil_key}", round(float(soil_val), 4),
+                "soil property", "priority_list_summary.json", "reference_soil")
         add("deliverable.priority_list.conformal_q_90", round(pr["conformal_q_90"], 4),
             "log10 units", "priority_list_summary.json", "conformal_q_90",
             "90% conformal half-width from the leave-one-compound-out residuals")
@@ -288,6 +301,139 @@ def main():
             add(f"provenance.scenario.{r['scenario']}.delta_r2",
                 round(r["pooled_r2"] - base, 4), "fraction",
                 "provenance_sensitivity.csv", f"scenario={r['scenario']}")
+
+    # ---- algorithm convergence (the accuracy ceiling argument) ---------------
+    comp_path = os.path.join(DATA_PAPER, "kd_model_results_comparison.csv")
+    if os.path.exists(comp_path):
+        cp = pd.read_csv(comp_path)
+        combined = cp[cp["variant"] == "combined"]
+        for _, r in combined.iterrows():
+            slug = str(r["model_name"]).replace(" ", "_").lower()
+            add(f"algorithms.{slug}.combined_r2", round(r["r2"], 4), "fraction",
+                "kd_model_results_comparison.csv", f"model_name={r['model_name']},variant=combined")
+            add(f"algorithms.{slug}.combined_cv_r2", round(r["cv_r2_mean"], 4),
+                "fraction", "kd_model_results_comparison.csv",
+                f"model_name={r['model_name']},variant=combined")
+        add("algorithms.combined_r2_min", round(combined["r2"].min(), 4), "fraction",
+            "kd_model_results_comparison.csv", "variant=combined")
+        add("algorithms.combined_r2_max", round(combined["r2"].max(), 4), "fraction",
+            "kd_model_results_comparison.csv", "variant=combined")
+        add("algorithms.combined_r2_spread",
+            round(combined["r2"].max() - combined["r2"].min(), 4), "fraction",
+            "kd_model_results_comparison.csv", "variant=combined")
+
+    # ---- target distribution and the degenerate OLS partitions --------------
+    fm_path = os.path.join(DATA_PAPER, "feature_matrix_kd.csv")
+    if os.path.exists(fm_path):
+        logkd = pd.to_numeric(pd.read_csv(fm_path)["log_Kd"], errors="coerce")
+        add("dataset.log_kd_min", round(float(logkd.min()), 4), "log10 units",
+            "feature_matrix_kd.csv", "log_Kd")
+        add("dataset.log_kd_max", round(float(logkd.max()), 4), "log10 units",
+            "feature_matrix_kd.csv", "log_Kd")
+        add("dataset.log_kd_sd", round(float(logkd.std()), 4), "log10 units",
+            "feature_matrix_kd.csv", "log_Kd")
+    ols_path = os.path.join(DATA_PAPER, "variance_ols_partition.csv")
+    if os.path.exists(ols_path):
+        ols = pd.read_csv(ols_path)
+        for _, r in ols.iterrows():
+            tag = r["order"].replace(" -> ", "_").replace("compound", "comp")
+            add(f"variance.ols.{tag}.{r['step']}.r2", round(r["R2"], 4), "fraction",
+                "variance_ols_partition.csv", f"{r['order']} / {r['step']}")
+            add(f"variance.ols.{tag}.{r['step']}.sse", round(r["sse"], 4), "sum of squares",
+                "variance_ols_partition.csv", f"{r['order']} / {r['step']}")
+            if np.isfinite(r.get("partial_R2", np.nan)):
+                add(f"variance.ols.{tag}.{r['step']}.partial_r2",
+                    round(r["partial_R2"], 4), "fraction", "variance_ols_partition.csv",
+                    f"{r['order']} / {r['step']}")
+                add(f"variance.ols.{tag}.{r['step']}.partial_f",
+                    round(r["partial_F"], 4), "F", "variance_ols_partition.csv",
+                    f"{r['order']} / {r['step']}")
+    selftest = var.get("selftest_recovery", {})
+    for name, truth in (("compound", 0.40), ("soil", 0.20), ("study", 0.15),
+                        ("residual", 0.25)):
+        add(f"selftest.truth_variance.{name}", truth, "log10^2",
+            "variance_components.json", "selftest_recovery",
+            "synthetic variance component used to validate the REML implementation")
+    add("selftest.mean_relative_error",
+        round(float(selftest.get("mean_relative_error", np.nan)), 4), "relative error",
+        "variance_components.json", "selftest_recovery.mean_relative_error")
+
+    # ---- values reported in the literature (cited, not produced here) --------
+    for key, value, src, note in (
+            ("literature.fu2025.cv_r2", 0.89,
+             "external: Fu et al. (2025) doi:10.1021/acs.est.4c11313",
+             "cross-validated R2 reported by Fu et al. (2025) on their 44-compound meta-analysis"),
+            ("literature.xie2024.in_sample_r2", 0.93,
+             "external: Xie et al. (2024) doi:10.1016/j.scitotenv.2024.176575",
+             "in-sample R2 reported by Xie et al. (2024) on 2,148 measurements"),
+            ("literature.fabregat_palau2025.rpd", 3.16,
+             "external: Fabregat-Palau et al. (2025) doi:10.1021/acs.est.4c13284",
+             "ratio of performance to deviation reported by Fabregat-Palau et al. (2025)"),
+            ("literature.kookana2023.lab_spread_low", 0.5,
+             "external: Kookana et al. (2023) doi:10.1071/SR22183",
+             "lower end of the inter-laboratory spread quoted by Kookana et al. (2023)"),
+            ("literature.kookana2023.lab_spread_high", 1.5,
+             "external: Kookana et al. (2023) doi:10.1071/SR22183",
+             "upper end of the inter-laboratory spread quoted by Kookana et al. (2023)"),
+            ("method.class_pka.carboxyl", -0.2, "_speciation_rules.py",
+             "class pKa assigned to carboxylic acids"),
+            ("method.class_pka.sulfonic", 0.1, "_speciation_rules.py",
+             "class pKa assigned to sulfonic acids"),
+            ("method.class_pka.phosphonic_1", 2.4, "_speciation_rules.py",
+             "first class pKa of phosphonic acids"),
+            ("method.class_pka.phosphonic_2", 4.5, "_speciation_rules.py",
+             "second class pKa of phosphonic acids"),
+            ("method.class_pka.sulfonamide", 6.2, "_speciation_rules.py",
+             "class pKa assigned to sulfonamide N-H"),
+            ("method.class_pka.amine", 9.2, "_speciation_rules.py",
+             "class pKa assigned to protonatable amines"),
+            ("method.soil_ph_window_min", 4.0, "_speciation_rules.py",
+             "lower end of the experimental soil pH window"),
+            ("method.soil_ph_window_max", 8.0, "_speciation_rules.py",
+             "upper end of the experimental soil pH window"),
+            ("method.conformal_alpha", 0.10, "_shared_config.py",
+             "conformal miscoverage level"),
+            ("method.cv_threshold_tol", 0.25, "paper_15_s0_diagnostic.py",
+             "median conformer CV above which a descriptor is excluded"),
+            ("method.tolerance_high", 0.35, "paper_18_variance_decomposition.py",
+             "relative tolerance for the synthetic variance-component recovery check"),
+            ("method.sensitivity_threshold", 0.30, "paper_21_chemical_space_priorities.py",
+             "Tanimoto similarity above which a compound counts as inside the domain"),
+            ("method.in_domain_similarity", 0.55, "paper_21_chemical_space_priorities.py",
+             "Tanimoto similarity above which the model is expected to transfer"),
+    ):
+        add(key, value, "", src, "", note)
+
+    # ---- derived quantities that the manuscript quotes ----------------------
+    add("dataset.log_kd_range",
+        round(float(pd.read_csv(fm_path)["log_Kd"].astype(float).max()
+                    - pd.read_csv(fm_path)["log_Kd"].astype(float).min()), 4),
+        "log10 units", "feature_matrix_kd.csv", "log_Kd",
+        "span of the measured log Kd values")
+    r_rand = 0.8703
+    r_comp = loo["reference_loo_compound"]["B2D_loo_compound"]["pooled_r2"]
+    r_study = loo["metrics"]["full_234"]["pooled_r2"]
+    add("validation.drop_random_to_compound", round(r_rand - r_comp, 4), "fraction",
+        "loo_study_summary.json", "derived", "random split minus leave-one-compound-out")
+    add("validation.drop_compound_to_study", round(r_comp - r_study, 4), "fraction",
+        "loo_study_summary.json", "derived", "leave-one-compound-out minus leave-one-study-out")
+    add("validation.drop_random_to_study", round(r_rand - r_study, 4), "fraction",
+        "loo_study_summary.json", "derived", "random split minus leave-one-study-out")
+    lab_var = float(loo["realised_lab_effect"]["implied_lab_effect_variance"])
+    study_var = float(m1["variance"]["study"])
+    study_var_cov = float(m2["variance"]["study"])
+    mom_var = float(var["mom_study_crosscheck"]["var_total_between_study_mom"])
+    add("triangulation.lab_effect_sd_range_low",
+        round(float(np.sqrt(min(lab_var, study_var_cov, mom_var, study_var))), 4),
+        "log10 units", "variance_components.json", "derived",
+        "smallest of the four independent laboratory-effect estimates, as a standard deviation")
+    add("triangulation.lab_effect_sd_range_high",
+        round(float(np.sqrt(max(lab_var, study_var_cov, mom_var, study_var))), 4),
+        "log10 units", "variance_components.json", "derived",
+        "largest of the four independent laboratory-effect estimates, as a standard deviation")
+    add("provenance.n_koc_derived_share",
+        round(prov.get("koc_derived", 0) / 1227.0, 4), "fraction",
+        "Final_data.csv", "provenance_class", "share of the training targets derived from Koc")
 
     df = pd.DataFrame(rows)
     df.to_csv(LEDGER_CSV, index=False)

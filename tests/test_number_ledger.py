@@ -65,8 +65,10 @@ def test_every_row_has_a_source():
 def test_source_files_exist():
     df = pd.read_csv(LEDGER_CSV)
     for src in df["source_file"].unique():
+        if src.startswith("external:"):
+            continue          # values quoted from the literature, cited inline
         candidates = [ROOT / "data" / "paper" / src, ROOT / "data" / "source" / src,
-                      ROOT / src]
+                      ROOT / "scripts" / src, ROOT / src]
         assert any(c.exists() for c in candidates), \
             f"ledger points at a missing file: {src}"
 
