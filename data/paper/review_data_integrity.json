@@ -1,0 +1,38 @@
+{
+  "data_integrity": {
+    "n_rows_with_metadata": 1227,
+    "n_empty_rows_in_sheet": 622,
+    "n_unique_sample_tags": 384,
+    "n_unique_composite_soils": 448,
+    "n_rows_compound_soil_duplicates": 7,
+    "note": "the manuscript reports 448 soil samples (composite key); the compilation's own narrative quotes a different number, so the figure used in the manuscript must match the composite count"
+  },
+  "provenance_rule_audit": {
+    "n_koc_derived_rule_in_use": 83,
+    "n_koc_derived_alternative_rule": 83,
+    "n_rows_mentioning_koc_but_not_classed_as_derived": 0,
+    "examples": []
+  },
+  "shared_soil_tags": {
+    "n_tags_reused_across_studies": 54,
+    "n_tags_with_identical_ph_and_corg": 9,
+    "n_rows_in_those_tags": 49,
+    "share_of_rows_in_those_tags": 0.0399,
+    "note": "tags with identical pH and organic carbon are the same soil and should share a composite key; the rest are different soils that reuse a label, so the composite key is correct"
+  },
+  "determinism": {
+    "scripts": [
+      "scripts/paper_15_s0_diagnostic.py"
+    ],
+    "byte_identical": true,
+    "differing_outputs": [],
+    "checked": [
+      "s0_per_compound.csv",
+      "s0_predictions_B2D.csv",
+      "s0_predictions_B2D_T1.csv",
+      "s0_predictions_B2D_pKa.csv",
+      "s0_shap_B2D.csv",
+      "s0_summary.json"
+    ]
+  }
+}
