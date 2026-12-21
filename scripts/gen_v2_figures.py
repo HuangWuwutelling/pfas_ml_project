@@ -8,7 +8,6 @@ Figures for the v2 manuscript (variance-structure spine).
   fig_v2_leakage_staircase.png    random split -> LOO-compound -> LOO-study
   fig_v2_study_bias.png           per-study systematic bias of the LOO-study model
   fig_v2_feature_arms.png         four-arm feature comparison (pooled / NOVEL)
-  fig_v2_koc_normalisation.png    organic-carbon normalisation failure
   fig_v2_priority_map.png         11,000-compound chemical space with priorities
 
 Every number plotted is read from the committed artefacts; nothing is typed.
@@ -158,57 +157,6 @@ def fig_feature_arms(s05):
     save(fig, "fig_v2_feature_arms.png")
 
 
-def fig_koc_normalisation():
-    fm = pd.read_csv(os.path.join(DATA_PAPER, "feature_matrix_kd.csv"))
-    logkd = pd.to_numeric(fm["log_Kd"], errors="coerce")
-    logkoc = pd.to_numeric(fm["log_Koc"], errors="coerce")
-    corg = pd.to_numeric(fm["Corg_%"], errors="coerce")
-    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.4))
-
-    ax = axes[0]
-    ax.scatter(logkoc, logkd, s=6, alpha=0.25, color="#4a5568", edgecolors="none")
-    lo = float(min(logkd.min(), logkoc.min()))
-    hi = float(max(logkd.max(), logkoc.max()))
-    ax.plot([lo, hi], [lo, hi], color="#dd6b20", lw=1.4, ls="--", label="1:1")
-    mean_abs = float((logkd - logkoc).abs().mean())
-    ax.set_xlabel("log $K_{oc}$ (as compiled)")
-    ax.set_ylabel("log $K_d$ (measured)")
-    ax.set_title(f"(a) {len(fm)} paired values\nmean |$\\Delta$log| = {mean_abs:.2f} log units",
-                 fontsize=9.5)
-    ax.legend(frameon=False, fontsize=8)
-    ax.spines[["top", "right"]].set_visible(False)
-
-    ax = axes[1]
-    major = ["PFCA", "PFSA", "PFOSA", "Zwitterionic", "PFPA"]
-    pfna = fm["PFAS_name"] == "PFNA"
-    r_corg = float(np.corrcoef(logkd[pfna], corg[pfna])[0, 1])
-    r_koc = float(np.corrcoef(logkd[pfna], logkoc[pfna])[0, 1])
-    rows = []
-    for name in major:
-        m = fm["PFAS_name"].astype(str).str.startswith(name)
-        if m.sum() >= 4:
-            rows.append((name, int(m.sum()),
-                         float(np.corrcoef(logkd[m], corg[m])[0, 1]),
-                         float(np.corrcoef(logkd[m], logkoc[m])[0, 1])))
-    labels = [r[0] for r in rows] + ["PFNA"]
-    ns = [r[1] for r in rows] + [int(pfna.sum())]
-    rcs = [r[2] for r in rows] + [r_corg]
-    rks = [r[3] for r in rows] + [r_koc]
-    x = np.arange(len(labels))
-    ax.bar(x - 0.19, rcs, width=0.36, label="vs $C_{org}$", color="#2b6cb0")
-    ax.bar(x + 0.19, rks, width=0.36, label="vs log $K_{oc}$", color="#dd6b20")
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"{l}\n(n={n})" for l, n in zip(labels, ns)], fontsize=7.5)
-    ax.set_ylabel("Within-compound Pearson $r$ with log $K_d$")
-    ax.axhline(0, color="#4a5568", lw=0.8)
-    ax.set_title("(b) Organic-carbon normalisation can invert the relationship",
-                 fontsize=9.5)
-    ax.legend(frameon=False, fontsize=8)
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    save(fig, "fig_v2_koc_normalisation.png")
-
-
 def fig_priority_map():
     prio = pd.read_csv(os.path.join(DATA_PAPER, "priority_list_11k.csv"))
     emb = pd.read_csv(os.path.join(DATA_PAPER, "priority_list_11k_tSNE.csv"))
@@ -252,7 +200,6 @@ def main():
     fig_leakage_staircase(loo)
     fig_study_bias()
     fig_feature_arms(s05)
-    fig_koc_normalisation()
     try:
         fig_priority_map()
     except FileNotFoundError as exc:

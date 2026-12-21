@@ -62,26 +62,6 @@ def provenance_class(comment):
     return "directly_reported"
 
 
-def compute_koc_statistics():
-    """Paired log Kd / log Koc statistics over the 1,227 modelling rows."""
-    fm = pd.read_csv(os.path.join(DATA_PAPER, "feature_matrix_kd.csv"))
-    logkd = pd.to_numeric(fm["log_Kd"], errors="coerce")
-    logkoc = pd.to_numeric(fm["log_Koc"], errors="coerce")
-    corg = pd.to_numeric(fm["Corg_%"], errors="coerce")
-    mask = logkd.notna() & logkoc.notna()
-    mean_abs = float((logkd[mask] - logkoc[mask]).abs().mean())
-    pfna = fm["PFAS_name"] == "PFNA"
-    r_corg = float(np.corrcoef(logkd[pfna], corg[pfna])[0, 1])
-    r_logkoc = float(np.corrcoef(logkd[pfna], logkoc[pfna])[0, 1])
-    return {"mean_abs_log_difference": round(mean_abs, 4),
-            "n_pairs": int(mask.sum()),
-            "pfna_n": int(pfna.sum()),
-            "pfna_r_with_corg": round(r_corg, 4),
-            "pfna_r_with_logkoc": round(r_logkoc, 4),
-            "pfna_r_with_corg_abs": round(abs(r_corg), 4),
-            "pfna_r_with_logkoc_abs": round(abs(r_logkoc), 4)}
-
-
 def compute_provenance_counts():
     """How each of the 1,227 Kd values was obtained in the source compilation."""
     fd = pd.read_csv(os.path.join(DATA_PAPER, "Final_data.csv"))
@@ -242,16 +222,10 @@ def main():
     add("provenance.n_koc_derived", prov.get("koc_derived", 0), "count",
         "Final_data.csv", "provenance_class", "Kd derived from a reported or calculated Koc")
 
-    # ---- organic-carbon normalisation (computed) ---------------------------
-    koc = compute_koc_statistics()
-    add("koc.mean_abs_log_difference", koc["mean_abs_log_difference"], "log10 units",
-        "feature_matrix_kd.csv", "log_Kd vs log_Koc",
-        f"mean |log Kd - log Koc| over {koc['n_pairs']} paired rows")
-    add("koc.n_pairs", koc["n_pairs"], "count", "feature_matrix_kd.csv", "")
-    add("koc.pfna_r_with_corg", koc["pfna_r_with_corg"], "Pearson r",
-        "feature_matrix_kd.csv", "PFNA rows", f"n = {koc['pfna_n']}")
-    add("koc.pfna_r_with_logkoc", koc["pfna_r_with_logkoc"], "Pearson r",
-        "feature_matrix_kd.csv", "PFNA rows", f"n = {koc['pfna_n']}")
+    # NOTE: the Koc statistics that used to live here were removed by the
+    # hostile review (HR-01): the compilation's Koc column is computed from the
+    # same row's Kd and organic carbon, so every log Kd versus log Koc
+    # comparison in these data is an identity and carries no information.
 
     # ---- deliverables (S3) ---------------------------------------------------
     prio_path = os.path.join(DATA_PAPER, "priority_list_summary.json")
@@ -434,6 +408,140 @@ def main():
     add("provenance.n_koc_derived_share",
         round(prov.get("koc_derived", 0) / 1227.0, 4), "fraction",
         "Final_data.csv", "provenance_class", "share of the training targets derived from Koc")
+
+    # ---- review additions (F2 and audit artefacts) --------------------------
+    f2_path = os.path.join(DATA_PAPER, "review_f2_analyses.json")
+    if os.path.exists(f2_path):
+        f2 = load("review_f2_analyses.json")
+        sens = f2["sensitivity_multi_study_compounds"]
+        for comp, v in sens["components"].items():
+            add(f"sensitivity.multi_study.{comp}.share", round(v["share"], 4),
+                "fraction", "review_f2_analyses.json",
+                f"sensitivity_multi_study_compounds.components.{comp}.share")
+        add("sensitivity.multi_study.residual.share",
+            round(sens["residual"]["share"], 4), "fraction",
+            "review_f2_analyses.json", "sensitivity_multi_study_compounds.residual.share")
+        add("sensitivity.multi_study.n_compounds",
+            sens["n_compounds_measured_in_multiple_studies"], "count",
+            "review_f2_analyses.json", "sensitivity_multi_study_compounds")
+        add("sensitivity.multi_study.n_compounds_single_study",
+            sens["n_compounds_measured_in_one_study"], "count",
+            "review_f2_analyses.json", "sensitivity_multi_study_compounds")
+        csv_ = f2["class_specific_soil_variance"]
+        add("variance.class_specific.soil_main_variance",
+            round(csv_["class_specific_soil_variance"]["MAIN"], 4), "log10^2",
+            "review_f2_analyses.json", "class_specific_soil_variance")
+        add("variance.class_specific.soil_novel_variance",
+            round(csv_["class_specific_soil_variance"]["NOVEL"], 4), "log10^2",
+            "review_f2_analyses.json", "class_specific_soil_variance")
+        add("variance.class_specific.study_share",
+            round(csv_["study_share_class_specific"], 4), "fraction",
+            "review_f2_analyses.json", "class_specific_soil_variance")
+        add("variance.class_specific.soil_main_share",
+            round(csv_["components_class_specific"]["soil_MAIN"]["share"], 4), "fraction",
+            "review_f2_analyses.json", "class_specific_soil_variance")
+        add("variance.class_specific.soil_novel_share",
+            round(csv_["components_class_specific"]["soil_NOVEL"]["share"], 4), "fraction",
+            "review_f2_analyses.json", "class_specific_soil_variance")
+        add("variance.class_specific.compound_share",
+            round(csv_["components_class_specific"]["compound"]["share"], 4), "fraction",
+            "review_f2_analyses.json", "class_specific_soil_variance")
+        add("variance.class_specific.residual_share",
+            round(csv_["residual_class_specific"]["share"], 4), "fraction",
+            "review_f2_analyses.json", "class_specific_soil_variance")
+        rank = f2["ranking_validity"]
+        add("ranking.same_laboratory.rho",
+            rank["same_laboratory"]["rank_agreement_rho"], "Pearson r",
+            "review_f2_analyses.json", "ranking_validity")
+        add("ranking.different_laboratories.rho",
+            rank["different_laboratories"]["rank_agreement_rho"], "Pearson r",
+            "review_f2_analyses.json", "ranking_validity")
+        add("ranking.same_laboratory.n_pairs",
+            rank["same_laboratory"]["n_pairs"], "count", "review_f2_analyses.json",
+            "ranking_validity")
+        add("ranking.different_laboratories.n_pairs",
+            rank["different_laboratories"]["n_pairs"], "count", "review_f2_analyses.json",
+            "ranking_validity")
+        strat = f2["held_out_study_size_stratification"]
+        for key, v in strat.items():
+            add(f"stratification.{key}.pooled_r2", v["pooled_r2"], "fraction",
+                "review_f2_analyses.json", f"held_out_study_size_stratification.{key}")
+        cov = f2["conformal_coverage"]
+        add("conformal.coverage_compound_transfer",
+            cov["coverage_leave_one_compound_out"], "percent", "review_f2_analyses.json",
+            "conformal_coverage")
+        add("conformal.coverage_lab_transfer",
+            cov["coverage_leave_one_study_out"], "percent", "review_f2_analyses.json",
+            "conformal_coverage")
+        add("conformal.half_width_lab_transfer",
+            cov["half_width_needed_for_lab_transfer"], "log10 units",
+            "review_f2_analyses.json", "conformal_coverage")
+
+    ctrl_path = os.path.join(DATA_PAPER, "review_feature_count_control.csv")
+    if os.path.exists(ctrl_path):
+        cc = pd.read_csv(ctrl_path).set_index("arm")
+        base_novel = float(cc.loc["baseline", "novel_r2"])
+        for arm in cc.index:
+            add(f"control.{arm}.novel_r2", float(cc.loc[arm, "novel_r2"]), "fraction",
+                "review_feature_count_control.csv", f"arm={arm}")
+            add(f"control.{arm}.pooled_r2", float(cc.loc[arm, "pooled_r2"]), "fraction",
+                "review_feature_count_control.csv", f"arm={arm}")
+            add(f"control.{arm}.main_r2", float(cc.loc[arm, "main_r2"]), "fraction",
+                "review_feature_count_control.csv", f"arm={arm}")
+            add(f"control.{arm}.n_features", int(cc.loc[arm, "n_features"]), "count",
+                "review_feature_count_control.csv", f"arm={arm}")
+            add(f"control.{arm}.novel_r2_delta",
+                round(float(cc.loc[arm, "novel_r2"]) - base_novel, 4), "fraction",
+                "review_feature_count_control.csv", f"arm={arm} minus baseline")
+
+    soil_path = os.path.join(DATA_PAPER, "review_reference_soil_sensitivity.csv")
+    if os.path.exists(soil_path):
+        ss = pd.read_csv(soil_path)
+        add("priority_list.reference_soil.rank_corr_min",
+            round(float(ss["spearman_rank_corr_vs_median_soil"].min()), 4), "Spearman r",
+            "review_reference_soil_sensitivity.csv", "spearman_rank_corr_vs_median_soil")
+        add("priority_list.reference_soil.rank_corr_max",
+            round(float(ss["spearman_rank_corr_vs_median_soil"].max()), 4), "Spearman r",
+            "review_reference_soil_sensitivity.csv", "spearman_rank_corr_vs_median_soil")
+        add("priority_list.reference_soil.top50_overlap_min",
+            int(ss["top50_overlap_with_median_soil"].min()), "count",
+            "review_reference_soil_sensitivity.csv", "top50_overlap_with_median_soil")
+
+    integ_path = os.path.join(DATA_PAPER, "review_data_integrity.json")
+    if os.path.exists(integ_path):
+        ig = load("review_data_integrity.json")
+        add("integrity.n_empty_rows_in_sheet", ig["data_integrity"]["n_empty_rows_in_sheet"],
+            "count", "review_data_integrity.json", "data_integrity")
+        add("integrity.n_duplicate_measurements",
+            ig["data_integrity"]["n_rows_compound_soil_duplicates"], "count",
+            "review_data_integrity.json", "data_integrity")
+        add("integrity.n_sample_tags_reused", ig["shared_soil_tags"]["n_tags_reused_across_studies"],
+            "count", "review_data_integrity.json", "shared_soil_tags")
+        add("integrity.n_identical_shared_tags",
+            ig["shared_soil_tags"]["n_tags_with_identical_ph_and_corg"], "count",
+            "review_data_integrity.json", "shared_soil_tags")
+        add("integrity.share_rows_in_identical_tags",
+            round(float(ig["shared_soil_tags"]["share_of_rows_in_those_tags"]), 4), "fraction",
+            "review_data_integrity.json", "shared_soil_tags")
+        add("integrity.provenance_rule_missed_rows",
+            ig["provenance_rule_audit"]["n_rows_mentioning_koc_but_not_classed_as_derived"],
+            "count", "review_data_integrity.json", "provenance_rule_audit")
+
+    # medians of the per-compound class deltas, computed from the per-compound
+    # table (the means are outlier-driven and are reported only alongside them)
+    cls_path = os.path.join(DATA_PAPER, "s0_6_class_stratified.csv")
+    if os.path.exists(cls_path):
+        cc6 = pd.read_csv(cls_path)
+        base_col = "r2_B2D"
+        for cls in ("UNAMBIGUOUS", "PH-SENSITIVE"):
+            sub = cc6[cc6["speciation_class"] == cls].dropna(subset=[base_col])
+            if sub.empty:
+                continue
+            for arm, col in (("rule", "r2_B2D+rule"), ("pka", "r2_B2D+pKa")):
+                delta = (sub[col] - sub[base_col]).dropna()
+                add(f"speciation.{cls}.median_delta_r2_{arm}",
+                    round(float(delta.median()), 4), "fraction",
+                    "s0_6_class_stratified.csv", f"{cls}: median of {col} - {base_col}")
 
     df = pd.DataFrame(rows)
     df.to_csv(LEDGER_CSV, index=False)

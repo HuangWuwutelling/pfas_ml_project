@@ -42,9 +42,6 @@ EXPECTED_KEYS = [
     "dataset.n_source_entries",
     "dataset.source_rows_compiled",
     "dataset.source_outliers_removed",
-    "koc.mean_abs_log_difference",
-    "koc.pfna_r_with_corg",
-    "koc.pfna_r_with_logkoc",
     "speciation.audit_agreement",
 ]
 
@@ -88,4 +85,3 @@ def test_known_values_are_correct():
     assert abs(df["loo.study.r2"] - 0.6516) < 0.002
     assert abs(df["loo.compound.r2"] - 0.7394) < 0.002
     assert abs(df["loo.study.realised_lab_effect_variance"] - 0.0815) < 0.003
-    assert abs(df["koc.mean_abs_log_difference"] - 1.882) < 0.005

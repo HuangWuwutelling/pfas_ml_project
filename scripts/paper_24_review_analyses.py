@@ -147,6 +147,54 @@ def ranking_validity(df=None):
     return out
 
 
+def held_out_study_size_stratification():
+    """Does the headline leave-one-study-out value depend on tiny folds?
+
+    A fold whose study contributed one or two rows leaves the model almost
+    unchanged, so those folds are the ones most likely to flatter the result.
+    """
+    path = os.path.join(DATA_PAPER, "loo_study_predictions_full_234.csv")
+    loo = pd.read_csv(path)
+    loo["n_in_study"] = loo.groupby("study")["study"].transform("size")
+    out = {}
+    for label, lo, hi in (("studies_with_1_to_3_rows", 1, 3),
+                          ("studies_with_4_to_15_rows", 4, 15),
+                          ("studies_with_16_or_more_rows", 16, 10 ** 9)):
+        m = (loo["n_in_study"] >= lo) & (loo["n_in_study"] <= hi)
+        if not m.any():
+            continue
+        y = loo.loc[m, "log_Kd"].values
+        p = loo.loc[m, "pred_full_234"].values
+        out[label] = {"n_rows": int(m.sum()), "n_studies": int(loo.loc[m, "study"].nunique()),
+                       "pooled_r2": round(1 - ((y - p) ** 2).sum()
+                                          / ((y - y.mean()) ** 2).sum(), 4)}
+    m = loo["n_in_study"] >= 4
+    y = loo.loc[m, "log_Kd"].values
+    p = loo.loc[m, "pred_full_234"].values
+    out["all_studies_with_4_or_more_rows"] = {
+        "n_rows": int(m.sum()), "n_studies": int(loo.loc[m, "study"].nunique()),
+        "pooled_r2": round(1 - ((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum(), 4)}
+    return out
+
+
+def conformal_coverage():
+    """Coverage of the published half-width under the two transfer regimes."""
+    from _shared_config import conformal_q
+    comp = pd.read_csv(os.path.join(DATA_PAPER, "s0_predictions_B2D.csv"))
+    study = pd.read_csv(os.path.join(DATA_PAPER, "loo_study_predictions_full_234.csv"))
+    rc = np.abs(comp["log_Kd"] - comp["pred_B2D"]).values
+    rs = np.abs(study["log_Kd"] - study["pred_full_234"]).values
+    q = conformal_q(rc, 0.10)
+    return {
+        "half_width": round(float(q), 4),
+        "coverage_leave_one_compound_out": round(float((rc <= q).mean() * 100), 1),
+        "coverage_leave_one_study_out": round(float((rs <= q).mean() * 100), 1),
+        "half_width_needed_for_lab_transfer": round(float(np.percentile(rs, 90)), 4),
+        "note": ("the published half-width is calibrated for compound transfer; "
+                 "laboratory transfer needs a wider interval"),
+    }
+
+
 def main():
     df = load_frame()
     result = {
@@ -154,6 +202,8 @@ def main():
         "sensitivity_multi_study_compounds": sensitivity_multi_study_compounds(df),
         "class_specific_soil_variance": class_specific_soil_variance(df),
         "ranking_validity": ranking_validity(df),
+        "held_out_study_size_stratification": held_out_study_size_stratification(),
+        "conformal_coverage": conformal_coverage(),
     }
     with open(OUT_JSON, "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=2, ensure_ascii=False)

@@ -98,5 +98,34 @@
       "rank_agreement_rho": 0.7836
     },
     "interpretation": "rank agreement between predictions and observations, computed over within-laboratory and cross-laboratory pairs of the leave-one-study-out predictions; if the two agree, the model can rank compounds even though its absolute values carry a laboratory-level offset"
+  },
+  "held_out_study_size_stratification": {
+    "studies_with_1_to_3_rows": {
+      "n_rows": 11,
+      "n_studies": 9,
+      "pooled_r2": 0.3877
+    },
+    "studies_with_4_to_15_rows": {
+      "n_rows": 165,
+      "n_studies": 21,
+      "pooled_r2": 0.6614
+    },
+    "studies_with_16_or_more_rows": {
+      "n_rows": 1051,
+      "n_studies": 17,
+      "pooled_r2": 0.6472
+    },
+    "all_studies_with_4_or_more_rows": {
+      "n_rows": 1216,
+      "n_studies": 38,
+      "pooled_r2": 0.6519
+    }
+  },
+  "conformal_coverage": {
+    "half_width": 0.7987,
+    "coverage_leave_one_compound_out": 90.1,
+    "coverage_leave_one_study_out": 85.2,
+    "half_width_needed_for_lab_transfer": 0.8894,
+    "note": "the published half-width is calibrated for compound transfer; laboratory transfer needs a wider interval"
   }
 }

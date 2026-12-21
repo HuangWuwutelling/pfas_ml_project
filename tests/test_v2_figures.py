@@ -12,7 +12,6 @@ FIGURES = [
     "fig_v2_leakage_staircase.png",
     "fig_v2_study_bias.png",
     "fig_v2_feature_arms.png",
-    "fig_v2_koc_normalisation.png",
     "fig_v2_priority_map.png",
 ]
 
