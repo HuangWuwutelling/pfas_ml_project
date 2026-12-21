@@ -1,0 +1,102 @@
+{
+  "stage": "F2 (hostile review additions)",
+  "sensitivity_multi_study_compounds": {
+    "n_compounds_in_full_set": 47,
+    "n_compounds_measured_in_multiple_studies": 24,
+    "n_compounds_measured_in_one_study": 23,
+    "n_rows": 1068,
+    "n_studies": 43,
+    "n_soils": 416,
+    "components": {
+      "compound": {
+        "variance": 0.929719290981222,
+        "share": 0.7207063286549962,
+        "sd": 0.9642195242688368
+      },
+      "soil": {
+        "variance": 0.06036051667985097,
+        "share": 0.04679068918333618,
+        "sd": 0.24568377374147232
+      },
+      "study": {
+        "variance": 0.2050314818485594,
+        "share": 0.15893774387085755,
+        "sd": 0.45280402145802484
+      }
+    },
+    "residual": {
+      "variance": 0.09489998695063151,
+      "share": 0.07356523829081017,
+      "sd": 0.3080584148349652
+    }
+  },
+  "class_specific_soil_variance": {
+    "pooled_soil_variance": 0.06612421492398161,
+    "class_specific_soil_variance": {
+      "MAIN": 0.06516183577890297,
+      "NOVEL": 0.10274553185386383
+    },
+    "study_share_pooled": 0.1474229065040433,
+    "study_share_class_specific": 0.13867984142532647,
+    "components_pooled": {
+      "compound": {
+        "variance": 0.9649766024209614,
+        "share": 0.7234264961885617,
+        "sd": 0.9823322260930675
+      },
+      "soil": {
+        "variance": 0.06612421492398161,
+        "share": 0.04957219583942559,
+        "sd": 0.2571462909006887
+      },
+      "study": {
+        "variance": 0.1966470072451074,
+        "share": 0.1474229065040433,
+        "sd": 0.44344899057851894
+      }
+    },
+    "components_class_specific": {
+      "compound": {
+        "variance": 0.9721603416565794,
+        "share": 0.6745717690169047,
+        "sd": 0.9859819175099407
+      },
+      "soil_MAIN": {
+        "variance": 0.06516183577890297,
+        "share": 0.04521510799222811,
+        "sd": 0.2552681644445758
+      },
+      "soil_NOVEL": {
+        "variance": 0.10274553185386383,
+        "share": 0.07129403680789882,
+        "sd": 0.3205394388431224
+      },
+      "study": {
+        "variance": 0.1998587077212048,
+        "share": 0.13867984142532647,
+        "sd": 0.4470555980202069
+      }
+    },
+    "residual_pooled": {
+      "variance": 0.1061494096210662,
+      "share": 0.07957840146796936,
+      "sd": 0.32580578512522795
+    },
+    "residual_class_specific": {
+      "variance": 0.10122541635681444,
+      "share": 0.07023924475764168,
+      "sd": 0.31815941972038864
+    }
+  },
+  "ranking_validity": {
+    "same_laboratory": {
+      "n_pairs": 69497,
+      "rank_agreement_rho": 0.8281
+    },
+    "different_laboratories": {
+      "n_pairs": 682654,
+      "rank_agreement_rho": 0.7836
+    },
+    "interpretation": "rank agreement between predictions and observations, computed over within-laboratory and cross-laboratory pairs of the leave-one-study-out predictions; if the two agree, the model can rank compounds even though its absolute values carry a laboratory-level offset"
+  }
+}
