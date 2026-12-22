@@ -67,6 +67,7 @@ def ledger_values():
 
 
 SECTION_NUMBER = re.compile(r"^#+\s*\d+(\.\d+)*\s", re.MULTILINE)
+SECTION_REF = re.compile(r"§\s*\d+(\.\d+)*")
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 URL = re.compile(r"https?://\S+")
 
@@ -84,6 +85,7 @@ def main():
     for name in files:
         text = open(os.path.join(MANUSCRIPT_DIR, name), encoding="utf-8").read()
         text = SECTION_NUMBER.sub("# ", text)      # drop section numbers
+        text = SECTION_REF.sub("SECTION", text)    # drop in-text section references
         text = VERSION.sub("VERSION", text)        # drop software versions
         text = URL.sub("URL", text)                # drop DOIs and links
         for tok in re.findall(r"(?<![\w.])(\d+\.\d+)(?![\w])", text):

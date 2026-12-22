@@ -1,0 +1,16 @@
+{
+  "n_rows": 1227,
+  "n_pairs": 1227,
+  "n_koc_derived": 83,
+  "mean_abs_logkd_minus_logkoc": 1.8817,
+  "mean_abs_log_foc": 1.8817,
+  "identity_gap": 0.0,
+  "share_reported_equals_definitional": 1.0,
+  "share_reported_equals_definitional_excluding_koc_derived": 1.0,
+  "verdict": "DEFINITIONAL_ARTIFACT",
+  "identity_holds_in_source_compilation": true,
+  "source_max_abs_deviation": 8.881784197001252e-16,
+  "source_n_rows_checked": 1227,
+  "source_max_rel_residual_kd_vs_koc_x_foc": 1.1474703017854524e-15,
+  "interpretation": "the reported Kd/Koc difference is the identity Kd = Koc x foc and carries no information about PFAS; section 3.6 must be rewritten or removed"
+}

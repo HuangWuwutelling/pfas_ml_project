@@ -231,6 +231,14 @@ def main():
     out["pred_hi_90"] = pred + q
 
     # ---- strata, priority score, tiers --------------------------------------
+    # Compounds that are structurally identical to an already-characterised PFAS
+    # (fingerprint similarity 1.000) are not candidates for future measurement
+    # and are therefore removed from the released list.
+    already = out["max_similarity_to_characterised"] >= 0.9999
+    n_already = int(already.sum())
+    out = out.loc[~already].reset_index(drop=True)
+    print(f"[INFO] removed {n_already} entries that duplicate an already-characterised PFAS")
+
     out["stratum"] = (out["speciation_class"] + "/"
                       + pd.cut(out["max_similarity_to_characterised"],
                                bins=[-1, SIMILARITY_THRESHOLD, IN_DOMAIN_SIMILARITY, 1.01],
@@ -240,11 +248,23 @@ def main():
     # from the pre-sort frame.
     class_unrepresented = (~out["functional_class"].isin(represented_classes)).to_numpy()
     functional_class_pre = out["functional_class"].to_numpy()
-    out["priority_score"] = (
+    # Two transparent components instead of one opaque score:
+    #   information gain      - how much a measurement would teach us
+    #   environmental relevance - how PFAS-like (perfluoroalkyl content) the
+    #                            compound is, and how much speciation matters
+    carbon = pd.to_numeric(out["carbon_count"], errors="coerce").replace(0, np.nan)
+    fluorine = pd.to_numeric(out["fluorine_count"], errors="coerce")
+    out["perfluoro_content_F_over_C"] = (fluorine / carbon).round(3)
+    fc = out["perfluoro_content_F_over_C"].fillna(0.0).clip(lower=0.0, upper=2.0)
+    out["information_gain_score"] = (
         (1.0 - out["max_similarity_to_characterised"]).clip(lower=0) * 100.0
-        + np.where(out["speciation_class"] == "PH-SENSITIVE", 25.0, 0.0)
         + np.where(out["n_neighbours_in_domain"] == 0, 15.0, 0.0)
         + np.where(class_unrepresented, 20.0, 0.0))
+    out["environmental_relevance_score"] = (
+        (fc / 2.0) * 100.0
+        + np.where(out["speciation_class"] == "PH-SENSITIVE", 25.0, 0.0))
+    out["priority_score"] = (out["information_gain_score"]
+                             + out["environmental_relevance_score"])
     out = out.sort_values("priority_score", ascending=False).reset_index(drop=True)
     out["priority_rank"] = np.arange(1, len(out) + 1)
     sim = out["max_similarity_to_characterised"]
@@ -257,6 +277,8 @@ def main():
             "fluorine_count", "functional_class", "speciation_class",
             "speciation_flag", "predicted_log_Kd", "pred_lo_90", "pred_hi_90",
             "max_similarity_to_characterised", "n_neighbours_in_domain",
+            "perfluoro_content_F_over_C", "information_gain_score",
+            "environmental_relevance_score",
             "stratum", "priority_score", "priority_rank", "reliability_tier"]
     out[keep].to_csv(OUT_CSV, index=False)
 
@@ -283,6 +305,7 @@ def main():
         "n_by_stratum": out["stratum"].value_counts().to_dict(),
         "n_by_functional_class": out["functional_class"].value_counts().to_dict(),
         "n_unparseable_smiles": int(n_unparsed),
+        "n_already_characterised_removed": n_already,
         "functional_classes_without_experimental_kd": sorted(
             set(functional_class_pre[class_unrepresented].tolist())),
         "n_compounds_in_classes_without_experimental_kd": int(

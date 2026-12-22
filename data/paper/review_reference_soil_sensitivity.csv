@@ -1,0 +1,6 @@
+reference_soil,spearman_rank_corr_vs_median_soil,top50_overlap_with_median_soil,median_pred_log_Kd,mean_abs_pred_shift_vs_median
+median_training_soil,1.0,50,-0.2582,0.0
+low_organic_carbon,0.9955,38,-0.2985,0.0502
+high_organic_carbon,0.9921,34,-0.1458,0.0866
+acidic_soil,0.9946,38,-0.094,0.1909
+calcareous_soil,0.9942,35,-0.1556,0.0818

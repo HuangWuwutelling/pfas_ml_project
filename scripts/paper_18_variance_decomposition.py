@@ -112,12 +112,18 @@ def reml_objective(log_variances, y, X, gram_blocks):
 
 
 def fit_reml(y, X, gram_blocks, start=None):
-    """Fit the crossed random-effects model by REML."""
+    """Fit the crossed random-effects model by REML.
+
+    `gram_blocks` may contain any number of variance blocks; the last variance
+    is the residual. With the standard three blocks (compound, soil, study)
+    this is identical to the model reported in the paper.
+    """
     n_par = len(gram_blocks) + 1
     if start is None:
         start = np.log(np.full(n_par, 0.25))
+    bounds = [(-12.0, 2.0)] * n_par
     res = minimize(reml_objective, start, args=(y, X, gram_blocks),
-                   method="L-BFGS-B", bounds=LOG_VAR_BOUNDS,
+                   method="L-BFGS-B", bounds=bounds,
                    options={"maxiter": 400, "ftol": 1e-10})
     return np.exp(res.x), res
 
