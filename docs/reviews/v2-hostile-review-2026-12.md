@@ -47,29 +47,29 @@ repository.
 <!-- AUDIT-TABLE-START -->
 | id | dim | severity | finding | class | status |
 |---|---|---|---|---|---|
-| HR-01 | B7 | fatal | The 1.88 log-unit gap between log Kd and log Koc is the identity Kd = Koc x foc (mean /log foc/ = 1.8817 as well; gap 0.0000; the reported Koc equals the def... | F1 | open |
-| HR-S06 | B12 | fatal | The negative control does not survive a feature-count-matched control: an arm of 32 signal-free (permuted) columns gives ionizable-group R2 = 0.6231, indisti... | F3 | open |
-| HR-D01 | A6 | major | The priority list contains 178 entries that duplicate already-characterised PFAS (fingerprint similarity 1.000), 119 of them in reliability tier A; these are... | F2 | open |
-| HR-D02 | A6 | major | The priority ranking is dominated by compounds that are not plausibly PFAS: all 100 top entries are sulfonamides containing azo, indole or dinitroaniline gro... | F2 | open |
-| HR-D03 | A2 | major | Richards et al. re-analysed the same 1,227-row compilation with REML linear mixed models and per-soil random intercepts; their manuscript is still 'submitted... | F1 | open |
-| HR-S01 | B9 | major | 23 of 47 compounds were measured in only one study and the median study covers three compounds, so compound and study effects are partly confounded; the pape... | F2 | open |
-| HR-S02 | B9 | major | A single soil variance component assumes a common soil-level variance across compound classes, but the within-compound soil-level residual SD ranges from 0.1... | F2 | open |
-| HR-S05 | B11 | major | The published 90 % conformal half-width (0.799) is calibrated on leave-one-compound-out residuals and is also used for laboratory transfer, where it covers o... | F1 | open |
-| HR-S07 | B13 | major | The class statistics are means and are outlier-driven: for the speciation-sensitive class the median per-compound gain is -0.002 (structure-derived) and +0.0... | F1 | open |
-| HR-S08 | B14 | major | The priority score (100 x (1 - similarity) + 25 + 15 + 20), the similarity thresholds (0.30, 0.55) and the median training soil as reference are arbitrary, a... | F2 | open |
-| HR-S13 | B18 | major | The headline claim that between-laboratory heterogeneity sets the accuracy ceiling is an interpretation the data do not force: the data show that the laborat... | F3 | open |
-| HR-D05 | A4 | moderate | Laboratory values are known to be about one log unit below field values for every PFAS examined in an independent ANOVA comparison; the manuscript asserts th... | F1 | open |
-| HR-D07 | A1 | moderate | 'Main source' overstates a 14.7 % share: compound identity explains 72.3 %, five times more. The between-laboratory term is the largest irreducible term, not... | F3 | open |
-| HR-D08 | A1 | moderate | 'Accuracy ceiling' asserts causation. Nothing estimates a ceiling; a reader could equally attribute the limit to the descriptors, the covariates or the compi... | F3 | open |
-| HR-D09 | A1 | moderate | 'Usable for ranking rather than absolute values' is asserted, not demonstrated: a per-laboratory offset does not cancel between compounds measured in differe... | F2 | open |
-| HR-S03 | B9 | moderate | The compound-residualised study-mean variance is called an upper bound on the study-level variance; it also contains between-study differences in which soils... | F1 | open |
-| HR-S04 | B10 | moderate | Some held-out studies contribute a single row, and per-study R2 from a handful of points is not interpretable; the paper does not show that the headline numb... | F1 | open |
-| HR-S09 | B15 | moderate | The exported source sheet carries 622 empty rows (1,849 exported lines, 1,227 with metadata) and seven rows are exact duplicates of another row in (compound,... | F1 | open |
-| HR-S10 | B15 | moderate | The composite soil key (study + sample tag) is justified in the text but the justification is absent: 54 sample tags are reused across studies, yet only 9 of... | F1 | open |
-| HR-S11 | B16 | moderate | The provenance rule (83 rows) is a string match and must be shown not to miss rows; the alternative-rule comparison shows a broader rule yields the same 83 r... | F1 | open |
-| HR-S12 | B17 | moderate | Folds are run in parallel threads while the paper claims byte-level determinism; the claim needs a byte-level check. | F1 | open |
-| HR-S14 | B19 | moderate | The strongest alternative explanations are not stated in the paper: the study component may reflect which soils each laboratory sampled rather than protocol;... | F1 | open |
-| HR-D04 | A3 | wording | The variance decomposition is not occupied in the adjacent literature: the closest 2022-2026 treatments use ANOVA contrasts (laboratory versus field), normal... | F1 | open |
+| HR-01 | B7 | fatal | The 1.88 log-unit gap between log Kd and log Koc is the identity Kd = Koc x foc (mean /log foc/ = 1.8817 as well; gap 0.0000; the reported Koc equals the def... | F1 | fixed |
+| HR-S06 | B12 | fatal | The negative control does not survive a feature-count-matched control: an arm of 32 signal-free (permuted) columns gives ionizable-group R2 = 0.6231, indisti... | F3 | decided |
+| HR-D01 | A6 | major | The priority list contains 178 entries that duplicate already-characterised PFAS (fingerprint similarity 1.000), 119 of them in reliability tier A; these are... | F2 | fixed |
+| HR-D02 | A6 | major | The priority ranking is dominated by compounds that are not plausibly PFAS: all 100 top entries are sulfonamides containing azo, indole or dinitroaniline gro... | F2 | fixed |
+| HR-D03 | A2 | major | Richards et al. re-analysed the same 1,227-row compilation with REML linear mixed models and per-soil random intercepts; their manuscript is still 'submitted... | F1 | fixed |
+| HR-S01 | B9 | major | 23 of 47 compounds were measured in only one study and the median study covers three compounds, so compound and study effects are partly confounded; the pape... | F2 | fixed |
+| HR-S02 | B9 | major | A single soil variance component assumes a common soil-level variance across compound classes, but the within-compound soil-level residual SD ranges from 0.1... | F2 | fixed |
+| HR-S05 | B11 | major | The published 90 % conformal half-width (0.799) is calibrated on leave-one-compound-out residuals and is also used for laboratory transfer, where it covers o... | F1 | fixed |
+| HR-S07 | B13 | major | The class statistics are means and are outlier-driven: for the speciation-sensitive class the median per-compound gain is -0.002 (structure-derived) and +0.0... | F1 | fixed |
+| HR-S08 | B14 | major | The priority score (100 x (1 - similarity) + 25 + 15 + 20), the similarity thresholds (0.30, 0.55) and the median training soil as reference are arbitrary, a... | F2 | fixed |
+| HR-S13 | B18 | major | The headline claim that between-laboratory heterogeneity sets the accuracy ceiling is an interpretation the data do not force: the data show that the laborat... | F3 | decided |
+| HR-D05 | A4 | moderate | Laboratory values are known to be about one log unit below field values for every PFAS examined in an independent ANOVA comparison; the manuscript asserts th... | F1 | fixed |
+| HR-D07 | A1 | moderate | 'Main source' overstates a 14.7 % share: compound identity explains 72.3 %, five times more. The between-laboratory term is the largest irreducible term, not... | F3 | decided |
+| HR-D08 | A1 | moderate | 'Accuracy ceiling' asserts causation. Nothing estimates a ceiling; a reader could equally attribute the limit to the descriptors, the covariates or the compi... | F3 | decided |
+| HR-D09 | A1 | moderate | 'Usable for ranking rather than absolute values' is asserted, not demonstrated: a per-laboratory offset does not cancel between compounds measured in differe... | F2 | fixed |
+| HR-S03 | B9 | moderate | The compound-residualised study-mean variance is called an upper bound on the study-level variance; it also contains between-study differences in which soils... | F1 | fixed |
+| HR-S04 | B10 | moderate | Some held-out studies contribute a single row, and per-study R2 from a handful of points is not interpretable; the paper does not show that the headline numb... | F1 | fixed |
+| HR-S09 | B15 | moderate | The exported source sheet carries 622 empty rows (1,849 exported lines, 1,227 with metadata) and seven rows are exact duplicates of another row in (compound,... | F1 | fixed |
+| HR-S10 | B15 | moderate | The composite soil key (study + sample tag) is justified in the text but the justification is absent: 54 sample tags are reused across studies, yet only 9 of... | F1 | fixed |
+| HR-S11 | B16 | moderate | The provenance rule (83 rows) is a string match and must be shown not to miss rows; the alternative-rule comparison shows a broader rule yields the same 83 r... | F1 | fixed |
+| HR-S12 | B17 | moderate | Folds are run in parallel threads while the paper claims byte-level determinism; the claim needs a byte-level check. | F1 | fixed |
+| HR-S14 | B19 | moderate | The strongest alternative explanations are not stated in the paper: the study component may reflect which soils each laboratory sampled rather than protocol;... | F1 | fixed |
+| HR-D04 | A3 | wording | The variance decomposition is not occupied in the adjacent literature: the closest 2022-2026 treatments use ANOVA contrasts (laboratory versus field), normal... | F1 | fixed |
 <!-- AUDIT-TABLE-END -->
 
 ---

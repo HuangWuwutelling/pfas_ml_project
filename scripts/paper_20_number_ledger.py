@@ -222,10 +222,33 @@ def main():
     add("provenance.n_koc_derived", prov.get("koc_derived", 0), "count",
         "Final_data.csv", "provenance_class", "Kd derived from a reported or calculated Koc")
 
-    # NOTE: the Koc statistics that used to live here were removed by the
-    # hostile review (HR-01): the compilation's Koc column is computed from the
-    # same row's Kd and organic carbon, so every log Kd versus log Koc
-    # comparison in these data is an identity and carries no information.
+    # NOTE (hostile review HR-01): the Koc entries are labelled as an identity,
+    # not as a finding. The compilation's Koc column is computed from the same
+    # row's Kd and organic carbon, so the two log Kd versus log Koc
+    # comparisons below are the same number as the mean |log f_oc|.
+
+    # ---- the compilation's Koc column is derived (audit, HR-01) --------------
+    koc_audit = os.path.join(DATA_PAPER, "review_koc_circularity.json")
+    if os.path.exists(koc_audit):
+        ka = load("review_koc_circularity.json")
+        add("audit.koc_identity.mean_abs_logkd_minus_logkoc",
+            ka["mean_abs_logkd_minus_logkoc"], "log10 units",
+            "review_koc_circularity.json", "mean_abs_logkd_minus_logkoc",
+            "identical to the mean |log f_oc| below: the Koc column is derived")
+        add("audit.koc_identity.mean_abs_log_foc", ka["mean_abs_log_foc"],
+            "log10 units", "review_koc_circularity.json", "mean_abs_log_foc")
+        add("audit.koc_identity.identity_gap", ka["identity_gap"], "log10 units",
+            "review_koc_circularity.json", "identity_gap")
+        add("audit.koc_identity.share_rows_matching_definition",
+            ka["share_reported_equals_definitional"], "fraction",
+            "review_koc_circularity.json", "share_reported_equals_definitional")
+        add("audit.koc_identity.source_max_abs_deviation",
+            ka.get("source_max_abs_deviation", float("nan")), "log10 units",
+            "review_koc_circularity.json", "source_max_abs_deviation")
+        add("audit.koc_identity.source_max_abs_deviation_x1e16",
+            round(float(ka.get("source_max_abs_deviation", 0.0)) * 1e16, 2),
+            "log10 units", "review_koc_circularity.json",
+            "source_max_abs_deviation expressed as a mantissa")
 
     # ---- deliverables (S3) ---------------------------------------------------
     prio_path = os.path.join(DATA_PAPER, "priority_list_summary.json")

@@ -156,11 +156,13 @@ deletion, so it needs your explicit instruction.
 
 ## Decision record
 
+Decided by the author on 2026-12-22 and applied the same day.
+
 | Item | Decision | Date | Applied |
 |---|---|---|---|
-| F3-1 title strength | | | |
-| F3-2 share wording | | | |
-| F3-3 negative-control wording | | | |
-| F3-4 Koc note | | | |
-| F3-5 priority list publication | | | |
-| F3-6 stale figure | | | |
+| F3-1 title strength | **(b)** title softened to *Inter-laboratory heterogeneity limits the accuracy achievable from published PFAS sorption data* | 2026-12-22 | yes — `title.md`, abstract (Conclusions), highlights bullet 1, cover letter |
+| F3-2 share wording | **(a)** "the largest irreducible component" | 2026-12-22 | yes — abstract (Conclusions), discussion §4.1, highlights bullet 1 |
+| F3-3 negative-control wording | **(a)** keep the conservative wording with the null control and the pKa asymmetry | 2026-12-22 | yes — already in place, results §3.5 |
+| F3-4 Koc note | **(b)** add a short subsection | 2026-12-22 | yes — new results §3.6 "A note on the compilation's *K*<sub>oc</sub> column"; provenance moved to §3.7, deliverables to §3.8, cross-references updated |
+| F3-5 priority list publication | **(a)** publish the full 10,793-compound list with both components | 2026-12-22 | yes — already in place, methods §2.7, results §3.8 |
+| F3-6 stale figure | **(a)** delete the file | 2026-12-22 | yes — `git rm data/paper/fig_v2_koc_normalisation.png` |

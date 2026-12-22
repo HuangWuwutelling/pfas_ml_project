@@ -276,12 +276,30 @@ FINDINGS = [
 ]
 
 
+# Status after the repair wave of 2026-12-22: every F1 item was applied
+# mechanically, every F2 item was implemented as a script, and the four F3
+# items were decided by the author (title softened, share reworded, negative
+# control kept in the conservative wording, the note on the compilation's Koc
+# column added).
+STATUS_AFTER_REPAIR = {
+    "HR-01": "fixed", "HR-D01": "fixed", "HR-D02": "fixed", "HR-D03": "fixed",
+    "HR-D04": "fixed", "HR-D05": "fixed", "HR-D06": "fixed", "HR-D07": "decided",
+    "HR-D08": "decided", "HR-D09": "fixed", "HR-S01": "fixed", "HR-S02": "fixed",
+    "HR-S03": "fixed", "HR-S04": "fixed", "HR-S05": "fixed", "HR-S06": "decided",
+    "HR-S07": "fixed", "HR-S08": "fixed", "HR-S09": "fixed", "HR-S10": "fixed",
+    "HR-S11": "fixed", "HR-S12": "fixed", "HR-S13": "decided", "HR-S14": "fixed",
+}
+
+
 def write_csv(rows):
     os.makedirs(REVIEW_DIR, exist_ok=True)
     with open(CSV_PATH, "w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
         writer.writerow(COLUMNS)
-        writer.writerows(rows)
+        for r in rows:
+            r = list(r)
+            r[COLUMNS.index("status")] = STATUS_AFTER_REPAIR.get(r[0], r[COLUMNS.index("status")])
+            writer.writerow(r)
 
 
 def read_rows():

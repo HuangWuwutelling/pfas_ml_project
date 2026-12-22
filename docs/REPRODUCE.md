@@ -228,6 +228,38 @@ These should reproduce:
 
 ---
 
+## 8b. Review audit scripts (v2 manuscript)
+
+Five scripts reproduce the evidence behind the v2 manuscript. They are independent
+of the modelling pipeline and each writes a machine-readable artefact under
+`data/paper/`; the findings they support are listed in
+`docs/reviews/v2-hostile-review-2026-12.md`.
+
+```bash
+# B7  - is the Kd/Koc discrepancy a finding or the identity Kd = Koc x foc?
+python scripts/review_audit_koc.py
+
+# B8  - feature-count-matched control arms + reference-soil sensitivity
+python scripts/review_audit_controls.py
+
+# B15/B16/B17 - data integrity, provenance rule, byte-level determinism
+python scripts/review_audit_integrity.py
+
+# F2  - class-specific soil variance, multi-study sensitivity, ranking validity
+python scripts/paper_24_review_analyses.py
+
+# rebuild the number ledger and check every number quoted in the manuscript
+python scripts/paper_20_number_ledger.py
+python scripts/check_manuscript_numbers.py
+```
+
+`check_manuscript_numbers.py` exits non-zero if any decimal in
+`manuscript_v2/*.md` is absent from `data/paper/number_ledger.csv`; it is run by
+`tests/test_manuscript_numbers.py`, so the manuscript cannot drift from the
+artefacts without a test failure.
+
+---
+
 ## 9. Troubleshooting
 
 ### "ModuleNotFoundError: No module named 'rdkit'"

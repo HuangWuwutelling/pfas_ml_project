@@ -85,6 +85,12 @@ dataset.matrix_sediment_rows,108.0,count,Final_data.csv,,rows with matrix = sedi
 provenance.n_directly_reported,951.0,count,Final_data.csv,provenance_class,Kd reported as measured in the primary study
 provenance.n_compiler_derived,193.0,count,Final_data.csv,provenance_class,"derived, calculated or extracted by the compilers"
 provenance.n_koc_derived,83.0,count,Final_data.csv,provenance_class,Kd derived from a reported or calculated Koc
+audit.koc_identity.mean_abs_logkd_minus_logkoc,1.8817,log10 units,review_koc_circularity.json,mean_abs_logkd_minus_logkoc,identical to the mean |log f_oc| below: the Koc column is derived
+audit.koc_identity.mean_abs_log_foc,1.8817,log10 units,review_koc_circularity.json,mean_abs_log_foc,
+audit.koc_identity.identity_gap,0.0,log10 units,review_koc_circularity.json,identity_gap,
+audit.koc_identity.share_rows_matching_definition,1.0,fraction,review_koc_circularity.json,share_reported_equals_definitional,
+audit.koc_identity.source_max_abs_deviation,8.881784197001252e-16,log10 units,review_koc_circularity.json,source_max_abs_deviation,
+audit.koc_identity.source_max_abs_deviation_x1e16,8.88,log10 units,review_koc_circularity.json,source_max_abs_deviation expressed as a mantissa,
 deliverable.priority_list.n_compounds,10793.0,count,priority_list_summary.json,n_compounds,
 deliverable.reference_soil.Corg_%,1.3,soil property,priority_list_summary.json,reference_soil,
 deliverable.reference_soil.pH,6.5223,soil property,priority_list_summary.json,reference_soil,
