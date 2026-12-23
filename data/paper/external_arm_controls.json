@@ -1,0 +1,193 @@
+{
+  "stage": "S2b-cross-compilation controls",
+  "spec": "docs/superpowers/specs/2026-12-20-v2-hostile-review-design.md",
+  "n_training_rows": 1227,
+  "external_hyperparameters": {
+    "n_estimators": 500,
+    "max_depth": 4,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "n_jobs": 1
+  },
+  "arms": {
+    "baseline_234": 234,
+    "simplified_4": 4,
+    "baseline_plus32_null": 266,
+    "simplified_plus32_null": 36
+  },
+  "xie_k_curve": [
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+1_molecular",
+      "n_molecular": 1,
+      "n_features": 10,
+      "n_scored": 1780,
+      "r2": -0.8146,
+      "rmse": 1.1123
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+1_molecular",
+      "n_molecular": 1,
+      "n_features": 10,
+      "n_scored": 1618,
+      "r2": -0.7594,
+      "rmse": 1.1183,
+      "subset": "disjoint"
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+4_molecular",
+      "n_molecular": 4,
+      "n_features": 13,
+      "n_scored": 1780,
+      "r2": -0.2346,
+      "rmse": 0.9174
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+4_molecular",
+      "n_molecular": 4,
+      "n_features": 13,
+      "n_scored": 1618,
+      "r2": -0.2081,
+      "rmse": 0.9267,
+      "subset": "disjoint"
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+10_molecular",
+      "n_molecular": 10,
+      "n_features": 19,
+      "n_scored": 1780,
+      "r2": 0.1885,
+      "rmse": 0.7438
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+10_molecular",
+      "n_molecular": 10,
+      "n_features": 19,
+      "n_scored": 1618,
+      "r2": 0.2419,
+      "rmse": 0.7341,
+      "subset": "disjoint"
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+25_molecular",
+      "n_molecular": 25,
+      "n_features": 34,
+      "n_scored": 1780,
+      "r2": 0.4777,
+      "rmse": 0.5967
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+25_molecular",
+      "n_molecular": 25,
+      "n_features": 34,
+      "n_scored": 1618,
+      "r2": 0.4937,
+      "rmse": 0.5999,
+      "subset": "disjoint"
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+50_molecular",
+      "n_molecular": 50,
+      "n_features": 59,
+      "n_scored": 1780,
+      "r2": 0.4756,
+      "rmse": 0.598
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+50_molecular",
+      "n_molecular": 50,
+      "n_features": 59,
+      "n_scored": 1618,
+      "r2": 0.5046,
+      "rmse": 0.5934,
+      "subset": "disjoint"
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+100_molecular",
+      "n_molecular": 100,
+      "n_features": 109,
+      "n_scored": 1780,
+      "r2": 0.4598,
+      "rmse": 0.6069
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+100_molecular",
+      "n_molecular": 100,
+      "n_features": 109,
+      "n_scored": 1618,
+      "r2": 0.4913,
+      "rmse": 0.6013,
+      "subset": "disjoint"
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+225_molecular",
+      "n_molecular": 225,
+      "n_features": 234,
+      "n_scored": 1780,
+      "r2": 0.5105,
+      "rmse": 0.5777
+    },
+    {
+      "experiment": "E1_xie_k_curve",
+      "compilation": "Xie2024",
+      "treatment": "zero",
+      "arm": "soil+225_molecular",
+      "n_molecular": 225,
+      "n_features": 234,
+      "n_scored": 1618,
+      "r2": 0.5634,
+      "rmse": 0.5571,
+      "subset": "disjoint"
+    }
+  ],
+  "headline": {
+    "xie_zero_fill_baseline": 0.5105,
+    "xie_zero_fill_simplified": 0.7778,
+    "xie_median_baseline": 0.4487,
+    "xie_median_simplified": 0.7778,
+    "fu_baseline": 0.6099,
+    "fu_simplified": 0.5931,
+    "fu_baseline_plus32_null": 0.5873,
+    "fu_simplified_plus32_null": 0.5557
+  }
+}

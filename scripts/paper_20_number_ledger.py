@@ -566,6 +566,19 @@ def main():
                     round(float(delta.median()), 4), "fraction",
                     "s0_6_class_stratified.csv", f"{cls}: median of {col} - {base_col}")
 
+    # ---- cross-compilation controls (S2b) ------------------------------------
+    ext_path = os.path.join(DATA_PAPER, "external_arm_controls.csv")
+    if os.path.exists(ext_path):
+        ex = pd.read_csv(ext_path)
+        for _, r in ex.iterrows():
+            subset = r.get("subset")
+            subset_tag = "" if pd.isna(subset) else f".{subset}"
+            key = (f"external.{r['compilation']}{subset_tag}.{r['treatment']}."
+                   f"{r['arm']}.r2")
+            add(key, round(float(r["r2"]), 4), "fraction",
+                "external_arm_controls.csv",
+                f"{r['experiment']} / {r['compilation']} / {r['treatment']} / {r['arm']}")
+
     df = pd.DataFrame(rows)
     df.to_csv(LEDGER_CSV, index=False)
 
