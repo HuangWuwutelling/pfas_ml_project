@@ -40,10 +40,20 @@ def load_json(name):
 
 
 def save(fig, name):
+    """Write the figure as PNG (working copy) and TIFF (submission format).
+
+    Elsevier's artwork requirements ask for TIFF/EPS/JPEG at 300 dpi or
+    better for colour artwork; PNG is kept alongside because it is what the
+    local review and the tests use.
+    """
     path = os.path.join(FIG_DIR, name)
     fig.savefig(path, dpi=DPI, bbox_inches="tight")
+    tif = os.path.splitext(path)[0] + ".tif"
+    fig.savefig(tif, dpi=DPI, bbox_inches="tight", format="tiff",
+                pil_kwargs={"compression": "tiff_lzw"})
     plt.close(fig)
     print(f"[DONE] {path}")
+    print(f"[DONE] {tif}")
 
 
 # ---------------------------------------------------------------------------

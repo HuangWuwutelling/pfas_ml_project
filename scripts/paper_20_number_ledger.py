@@ -272,6 +272,12 @@ def main():
             pr["n_compounds_in_classes_without_experimental_kd"], "count",
             "priority_list_summary.json", "n_compounds_in_classes_without_experimental_kd",
             "compounds whose functional class has no experimental Kd at all")
+        plist = os.path.join(DATA_PAPER, "priority_list_11k.csv")
+        if os.path.exists(plist):
+            add("deliverable.priority_list.file_size_mb",
+                round(os.path.getsize(plist) / 1024 / 1024, 1), "MB",
+                "priority_list_11k.csv", "file size",
+                "size of the released priority list, quoted in the data availability statement")
 
     repl_path = os.path.join(DATA_PAPER, "replacement_chemistry_table.csv")
     if os.path.exists(repl_path):

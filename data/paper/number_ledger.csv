@@ -108,6 +108,7 @@ deliverable.priority_list.n_tier_C,5251.0,count,priority_list_summary.json,n_by_
 deliverable.priority_list.n_tier_B,4660.0,count,priority_list_summary.json,n_by_reliability_tier.B,
 deliverable.priority_list.n_tier_A,882.0,count,priority_list_summary.json,n_by_reliability_tier.A,
 deliverable.priority_list.n_classes_without_experimental_kd,6733.0,count,priority_list_summary.json,n_compounds_in_classes_without_experimental_kd,compounds whose functional class has no experimental Kd at all
+deliverable.priority_list.file_size_mb,3.0,MB,priority_list_11k.csv,file size,"size of the released priority list, quoted in the data availability statement"
 deliverable.replacement_table.n_tier_C,21.0,count,replacement_chemistry_table.csv,reliability_tier=C,
 deliverable.replacement_table.n_tier_B,13.0,count,replacement_chemistry_table.csv,reliability_tier=B,
 deliverable.replacement_table.n_tier_A,13.0,count,replacement_chemistry_table.csv,reliability_tier=A,
