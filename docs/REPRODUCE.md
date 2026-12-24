@@ -201,13 +201,22 @@ python scripts/paper_08_transfer_learning.py
 
 ## 7. Generate figures
 
+The released figure set of the v2 manuscript is produced by two scripts:
+
 ```bash
-python scripts/paper_07_generate_figures.py      # 6 main figures (fig1–6) + SI figures S3–S6
-python scripts/gen_si_figs_s1s2.py               # SI figures S1, S2
-python scripts/gen_graphical_abstract.py         # graphical abstract
+python scripts/gen_v2_figures.py                # 5 manuscript figures (PNG + 300 dpi TIFF)
+python scripts/gen_v2_graphical_abstract.py    # graphical abstract, 1328 x 531 px
 ```
 
-**Output**: `data/paper/fig[1-6]_*.png`, `data/paper/figS[1-6]_*.png`, `data/paper/graphical_abstract.png` (13 files)
+**Output**: `data/paper/fig_v2_*.png` and `data/paper/fig_v2_*.tif` (five figures plus the
+graphical abstract). The captions are in `manuscript_v2/figure_captions.md`.
+
+The first-generation figure scripts of the superseded manuscript
+(`paper_07_generate_figures.py`, `gen_si_figs_s1s2.py`, `gen_graphical_abstract.py`) are
+retained for the record but their outputs are no longer published; re-running them writes
+`fig[1-7]_*.png`, `figS[1-6]_*.png` and `graphical_abstract.png` into `data/paper/`.
+`scripts/paper_12_head_group_analysis.py` still produces `head_group_boxplot.png`, which
+is part of the current pipeline.
 
 ---
 
