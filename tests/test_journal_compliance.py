@@ -107,6 +107,28 @@ def test_declarations_cover_the_required_statements():
         assert statement in text, f"declarations.md must contain the {statement!r}"
 
 
+def test_every_cited_figure_has_a_caption():
+    """Each figure referenced in the text must appear in the caption file."""
+    captions = (MS / "figure_captions.md").read_text(encoding="utf-8")
+    referenced = set()
+    for md in MS.glob("*.md"):
+        if md.name in ("figure_captions.md", "number_ledger.md"):
+            continue
+        referenced |= set(re.findall(r"Figure (\d+)", md.read_text(encoding="utf-8")))
+    captioned = set(re.findall(r"\*\*Figure (\d+)\.", captions))
+    missing = sorted(referenced - captioned, key=int)
+    assert not missing, f"figures cited in the text without a caption: {missing}"
+    # every figure file must also have a caption
+    assert captioned == {"1", "2", "3", "4", "5"}, \
+        f"unexpected set of captioned figures: {sorted(captioned)}"
+
+
+def test_figure_files_and_captions_agree():
+    captions = (MS / "figure_captions.md").read_text(encoding="utf-8")
+    for fig in FIGURES:
+        assert f"{fig}.tif" in captions, f"no caption references {fig}.tif"
+
+
 def test_software_availability_declares_the_required_fields():
     text = (MS / "data_availability.md").read_text(encoding="utf-8").lower()
     for field in ("first available", "programming language", "repository",
